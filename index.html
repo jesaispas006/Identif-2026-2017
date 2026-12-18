@@ -383,9 +383,20 @@ const remote=a=>remoteOK?(PH[a.id]?.photos||[]).filter(p=>!banned.has(p.u)&&!fai
 const photosOf=a=>[...imgsOf(a).map(u=>({u,own:1})),...remote(a)];
 const hasPic=a=>photosOf(a).length>0;
 const cover=a=>photosOf(a)[0]?.u||ph(a);
-const lastPic={};
-function pickPhoto(a){const ps=photosOf(a);if(!ps.length)return null;let p=ps[Math.random()*ps.length|0];
- if(ps.length>1&&p.u===lastPic[a.id])p=ps.find(x=>x.u!==p.u);lastPic[a.id]=p.u;return p}
+/* Choix de la photo : on passe par toutes les photos d'un appareil avant d'en revoir une (mémorisé d'une partie
+   à l'autre), et on évite les photos d'une même série (même reportage, même avion) prises juste avant. */
+const hsh=u=>{let h=0;for(let i=0;i<u.length;i++)h=Math.imul(h,31)+u.charCodeAt(i)|0;return(h>>>0).toString(36)};
+const serieOf=p=>p.own?p.u.slice(-40):decodeURIComponent((p.s||'').split('File:')[1]||'').toLowerCase().replace(/\.[a-z]+$/,'').replace(/\(.*?\)/g,'').replace(/[\d_\-\s.,+]+/g,' ').trim();
+let VUES=store.get('vues',{});
+function pickPhoto(a){const ps=photosOf(a);if(!ps.length)return null;
+ const v=VUES[a.id]||(VUES[a.id]={s:[],r:[]});const seen=new Set(v.s);
+ let cand=ps.filter(p=>!seen.has(hsh(p.u)));
+ if(!cand.length){v.s=[];const last=v.r[v.r.length-1];cand=ps.length>1?ps.filter(p=>serieOf(p)!==last):ps}
+ const recent=new Set(v.r),fresh=cand.filter(p=>!recent.has(serieOf(p)));
+ const pool=fresh.length?fresh:cand,p=pool[Math.random()*pool.length|0];
+ v.s.push(hsh(p.u));v.r.push(serieOf(p));v.r=v.r.slice(-Math.max(1,Math.min(10,Math.floor(new Set(ps.map(serieOf)).size/2))));
+ try{store.set('vues',VUES)}catch{}
+ return p}
 const credit=p=>p&&!p.own?`Photo : ${esc(p.a)} · ${p.lu?`<a href="${esc(p.lu)}" target="_blank" rel="noopener">${esc(p.l)}</a>`:esc(p.l)} · <a href="${esc(p.s)}" target="_blank" rel="noopener">source</a>`:(p?.own?'Photo : la vôtre':'');
 /* Vérifie que les photos en ligne passent : 4 photos au hasard (les deux serveurs Wikimedia), une seule suffit */
 function testRemote(){const all=Object.values(PH).flatMap(x=>x.photos||[]);if(!all.length)return Promise.resolve(true);
