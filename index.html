@@ -370,7 +370,14 @@ const ph=a=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.
 const imgsOf=a=>{const l=[...(a.images||[])];if(a.image&&!l.includes(a.image))l.unshift(a.image);return l};
 const pic=a=>imgsOf(a)[0]||ph(a);
 /* Photos Wikimedia Commons (photos.js) + photo perso éventuelle */
-const PH=(window.PHOTOS&&window.PHOTOS.items)||{};
+const PH=(()=>{const D=window.PHOTOS||{},it=D.items||{};if(D.format!==2)return it;
+ /* format compact : [code, chemin, auteur, licence] → {u,a,l,lu,s} (même URL qu'avant) */
+ const P=D.prefixes,S=D.suffixes,A=D.auteurs,L=D.licences;
+ for(const v of Object.values(it))v.photos=(v.photos||[]).map(([c,r,a,l])=>{
+  let path=r;if(path.endsWith('|')){path=path.slice(0,-1);path+='/1280px-'+path.slice(path.lastIndexOf('/')+1)}
+  const nm=r.replace(/\|$/,'').split('/')[2]||'';
+  return{u:P[Math.floor(c/S.length)]+path+S[c%S.length],a:A[a],l:L[l][0],lu:L[l][1],s:'https://commons.wikimedia.org/wiki/File:'+nm}});
+ return it})();
 let banned=new Set(store.get('bannies',[]));const failed=new Set();let remoteOK=true;
 const remote=a=>remoteOK?(PH[a.id]?.photos||[]).filter(p=>!banned.has(p.u)&&!failed.has(p.u)):[];
 const photosOf=a=>[...imgsOf(a).map(u=>({u,own:1})),...remote(a)];
