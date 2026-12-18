@@ -103,18 +103,23 @@ details#adv summary{min-height:44px;display:flex;align-items:center;font-weight:
 .fiche div{padding:10px 12px}
 .fiche b{font:700 20px "Barlow Condensed";display:block}
 .fiche small{color:var(--mute)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;width:100%}
+.thumbs span{position:relative;display:block}.thumbs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}
+.thumbs button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:#0009;color:#fff;font-size:13px;cursor:pointer}
 .tag{display:inline-block;font-size:13px;border-radius:6px;padding:1px 8px;background:var(--sky2);margin-top:4px}
 
 /* Gestion */
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
 .preview{margin-top:10px;border-radius:12px;overflow:hidden;background:#0d1b2e;aspect-ratio:16/10;display:grid;place-items:center;color:#9aabc2}
 .preview img{width:100%;height:100%;object-fit:cover}
+.preview:has(.thumbs){aspect-ratio:auto;padding:6px;place-items:stretch}.preview .thumbs img{height:auto;aspect-ratio:4/3}
 .list{display:grid;gap:8px;max-height:70vh;overflow:auto}
 .item{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px}
 .item img{width:72px;height:48px;object-fit:cover;border-radius:8px;background:#0d1b2e}
 .item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item small{color:var(--mute)}
 .item .acts{display:flex;gap:4px}
+@media (max-width:520px){.item{grid-template-columns:72px minmax(0,1fr)}.item .acts{grid-column:1/-1;justify-content:flex-end}.item b{white-space:normal}}
 .ico{border:0;background:var(--sky2);border-radius:10px;width:44px;height:44px;display:grid;place-items:center}
 .ico svg{width:20px;height:20px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -293,8 +298,8 @@ dialog .in{padding:18px 20px}
    <input type="text" id="f-alias" placeholder="ex. Rafale, Rafale M">
    <label class="f" for="f-infos">Infos / indices de reconnaissance</label>
    <textarea id="f-infos"></textarea>
-   <label class="f" for="f-img">Photo</label>
-   <input type="file" id="f-img" accept="image/*">
+   <label class="f" for="f-img">Mes photos <span class="mute">(plusieurs possibles, gardées uniquement sur cet appareil)</span></label>
+   <input type="file" id="f-img" accept="image/*" multiple>
    <div class="preview" id="prev">Aucune photo</div>
    <p style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:0">
     <button class="btn main">Enregistrer</button>
@@ -304,15 +309,17 @@ dialog .in{padding:18px 20px}
   <div>
    <div class="tools" style="margin-top:0">
     <input type="search" id="lsearch" placeholder="Rechercher…" aria-label="Rechercher dans la liste">
-    <label class="sw"><input type="checkbox" id="nophoto"> Sans photo</label>
+    <select id="nophoto" aria-label="Filtrer par nombre de photos" style="width:auto"><option value="">Tous</option><option value="20">Moins de 20 photos</option><option value="1">Sans photo</option></select>
     <span class="mute" id="count"></span>
    </div>
+   <p class="mute" style="font-size:14px;margin:8px 0">🔍 ouvre Google Images pour cet appareil. Enregistre les photos qui te plaisent, puis 📷 pour les ajouter d'un coup depuis ta galerie. Elles restent sur cet appareil et ne sont jamais publiées.</p>
+   <input type="file" id="quick" accept="image/*" multiple hidden>
    <div class="list" id="list"></div>
    <div class="card" style="margin-top:16px">
     <h3 style="font-size:22px">Sauvegarde et transfert</h3>
-    <p class="mute" style="font-size:15px">Pour passer vos photos du téléphone à l'ordinateur : copiez vos données ici, collez-les dans un fichier texte, puis importez-le sur l'autre appareil.</p>
+    <p class="mute" style="font-size:15px">Pour passer tes photos et modifications d'un appareil à l'autre : télécharge le fichier ici, envoie-le sur l'autre appareil (câble, mail à toi-même…), puis importe-le.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
-     <button class="btn small blue" id="exp">Copier mes données</button>
+     <button class="btn small blue" id="exp">Télécharger mes données</button>
      <button type="button" class="btn small" id="unban">Rétablir les photos retirées</button>
      <label class="btn small" style="display:inline-flex;align-items:center">Importer un fichier<input type="file" id="imp" accept=".json,.txt,application/json" hidden></label>
     </div>
@@ -356,12 +363,13 @@ const SIL={
 };
 SIL.drone='<g fill="#2f7cf0"><rect x="80" y="150" width="440" height="14" rx="7"/><rect x="280" y="70" width="40" height="190" rx="20"/><rect x="230" y="230" width="140" height="10" rx="5"/><path d="M230 240l-30 30h40zM370 240l30 30h-40z"/></g>';
 const ph=a=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340"><rect width="600" height="340" fill="#0d1b2e"/>${/h[ée]lico/i.test(a.categorie)?SIL.helico:/drone/i.test(a.categorie)?SIL.drone:SIL.avion}<text x="300" y="315" fill="#9aabc2" font-family="sans-serif" font-size="20" text-anchor="middle">Photo à ajouter</text></svg>`);
-const pic=a=>a.image||ph(a);
+const imgsOf=a=>{const l=[...(a.images||[])];if(a.image&&!l.includes(a.image))l.unshift(a.image);return l};
+const pic=a=>imgsOf(a)[0]||ph(a);
 /* Photos Wikimedia Commons (photos.js) + photo perso éventuelle */
 const PH=(window.PHOTOS&&window.PHOTOS.items)||{};
 let banned=new Set(store.get('bannies',[]));const failed=new Set();let remoteOK=true;
 const remote=a=>remoteOK?(PH[a.id]?.photos||[]).filter(p=>!banned.has(p.u)&&!failed.has(p.u)):[];
-const photosOf=a=>[...(a.image?[{u:a.image,own:1}]:[]),...remote(a)];
+const photosOf=a=>[...imgsOf(a).map(u=>({u,own:1})),...remote(a)];
 const hasPic=a=>photosOf(a).length>0;
 const cover=a=>photosOf(a)[0]?.u||ph(a);
 const lastPic={};
@@ -480,7 +488,7 @@ function show(){
  const a=Q.list[Q.i];Q.cur=a;Q.answered=false;const otan=Q.mode==='otan';
  $('qphoto').hidden=otan;$('qtext').hidden=!otan;
  clearTimeout(Q.auto);
- if(!otan){Q.photo=pickPhoto(a);$('qimg').src=Q.photo?.u||ph(a);$('qcat').textContent=a.categorie||'';$('bad').hidden=!Q.photo||!!Q.photo.own}
+ if(!otan){Q.photo=pickPhoto(a);$('qimg').src=Q.photo?.u||ph(a);$('qcat').textContent=a.categorie||'';$('bad').hidden=!Q.photo}
  $('qnum').textContent=Q.mode==='infini'?`Série : ${Q.score}`:`${Q.i+1} / ${Q.list.length}`;
  $('progbar').parentNode.hidden=Q.mode==='infini';
  $('progbar').style.width=Q.i/Q.list.length*100+'%';
@@ -547,11 +555,13 @@ $('choices').onclick=e=>{const b=e.target.closest('.choice');if(!b)return;const 
 $('typed').onsubmit=e=>{e.preventDefault();if(!Q.answered)answer(Q.mode==='otan'?acceptsOtan(Q.cur,$('answer').value,Q.dir):accepts(Q.cur,$('answer').value),null)};
 $('skip').onclick=()=>answer(false,null);
 $('next').onclick=()=>{clearTimeout(Q.auto);Q.i++;if(Q.over||(Q.mode!=='infini'&&Q.i>=Q.list.length))finish();else show()};
-$('bad').onclick=()=>{const p=Q.photo;if(!Q.on||!p||p.own)return;
- banned.add(p.u);store.set('bannies',[...banned]);toast('Photo retirée définitivement du quiz');
+$('bad').onclick=async()=>{const p=Q.photo;if(!Q.on||!p)return;
+ if(p.own){const id=Q.cur.id,m=mine.find(x=>x.id===id)||{id};const imgs=imgsOf({...Q.cur,...m}).filter(u=>u!==p.u);
+  await DB.put({...m,image:'',images:imgs});mine=await DB.all();rebuild();Q.cur=all.find(x=>x.id===id)||Q.cur;toast('Ta photo a été supprimée')}
+ else{banned.add(p.u);store.set('bannies',[...banned]);toast('Photo retirée définitivement du quiz')}
  if(Q.answered){$('bad').hidden=true;return}
  const n=pickPhoto(Q.cur);
- if(n){Q.photo=n;$('qimg').src=n.u;$('bad').hidden=!!n.own}
+ if(n){Q.photo=n;$('qimg').src=n.u;$('bad').hidden=false}
  else{toast('Plus aucune photo pour cet appareil : question passée');Q.pool=Q.pool.filter(x=>x.id!==Q.cur.id);Q.list.splice(Q.i,1);
   if(Q.pool.length<1||(Q.mode!=='infini'&&Q.i>=Q.list.length))finish();else show()}};
 $('qimg').onerror=()=>{const p=Q.photo;if(!Q.on||!p||p.own)return;failed.add(p.u);const n=pickPhoto(Q.cur);if(n&&n.u!==p.u){Q.photo=n;$('qimg').src=n.u}};
@@ -604,51 +614,67 @@ function openFiche(a){
 $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 
 /* Gestion */
-let editId=null,curImg='';
+let editId=null,curImgs=[];
+const gq=a=>{const n=a.nom.split(' / ')[0].replace(/\s*\(.*?\)/g,'');const t=/h[ée]lico/i.test(a.categorie)?'helicopter':/drone/i.test(a.categorie)?'drone':'aircraft';
+ return 'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(n+' '+t)};
+const nPh=a=>photosOf(a).length;
 function renderList(){
  $('catlist').innerHTML=[...new Set(['Civil','Militaire','Hélicoptère',...catsOf(all)])].map(c=>`<option value="${esc(c)}">`).join('');
- const q=norm($('lsearch').value),np=$('nophoto').checked;
- const list=all.filter(a=>(!q||norm(a.nom+' '+(a.categorie||'')).includes(q))&&(!np||!hasPic(a)));
+ const q=norm($('lsearch').value),np=+$('nophoto').value;
+ let list=all.filter(a=>(!q||norm(a.nom+' '+(a.categorie||'')).includes(q))&&(!np||nPh(a)<np));
+ if(np)list=list.sort((a,b)=>nPh(a)-nPh(b));
  const withP=all.filter(hasPic).length;
  $('count').textContent=`${all.length} appareils · ${withP} avec photo`+(banned.size?` · ${banned.size} photo${banned.size>1?'s':''} retirée${banned.size>1?'s':''}`:'');
- const row=a=>{const b=isBase(a.id),ov=b&&mine.some(m=>m.id===a.id);return`<div class="item"><img src="${esc(cover(a))}" alt="" loading="lazy"><div><b>${esc(a.nom)}</b><small>${esc(a.categorie||'')}${remote(a).length?` · ${remote(a).length} photos`:''}${hasPic(a)?'':' · <span style="color:var(--red)">sans photo</span>'}</small></div>
-  <div class="acts"><button class="ico" data-ed="${esc(a.id)}" aria-label="Modifier ${esc(a.nom)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.2V21h3.8L17.8 10l-3.8-3.8zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8z"/></svg></button>${!b||ov?`<button class="ico" data-del="${esc(a.id)}" aria-label="${b?'Réinitialiser':'Supprimer'} ${esc(a.nom)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg></button>`:''}</div></div>`};
+ const row=a=>{const b=isBase(a.id),ov=b&&mine.some(m=>m.id===a.id);return`<div class="item"><img src="${esc(cover(a))}" alt="" loading="lazy"><div><b>${esc(a.nom)}</b><small>${esc(a.categorie||'')}${remote(a).length?` · ${remote(a).length} en ligne`:''}${imgsOf(a).length?` · <b>${imgsOf(a).length} à moi</b>`:''}${hasPic(a)?'':' · <span style="color:var(--red)">sans photo</span>'}</small></div>
+  <div class="acts"><a class="ico" href="${esc(gq(a))}" target="_blank" rel="noopener" aria-label="Chercher des photos de ${esc(a.nom)}" title="Chercher sur Google Images" style="text-decoration:none;font-size:20px">🔍</a><button class="ico" data-add="${esc(a.id)}" aria-label="Ajouter des photos à ${esc(a.nom)}" title="Ajouter des photos" style="font-size:20px">📷</button><button class="ico" data-ed="${esc(a.id)}" aria-label="Modifier ${esc(a.nom)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.2V21h3.8L17.8 10l-3.8-3.8zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8z"/></svg></button>${!b||ov?`<button class="ico" data-del="${esc(a.id)}" aria-label="${b?'Réinitialiser':'Supprimer'} ${esc(a.nom)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg></button>`:''}</div></div>`};
  $('list').innerHTML=list.length?list.map(row).join(''):'<p class="empty">Aucun appareil.</p>';
 }
 $('lsearch').oninput=renderList;$('nophoto').onchange=renderList;
-function resetForm(){editId=null;curImg='';$('form').reset();$('prev').innerHTML='Aucune photo';$('formt').textContent='Ajouter un avion';$('cancel').hidden=true}
+const showPrev=()=>{$('prev').innerHTML=curImgs.length?`<div class="thumbs">${curImgs.map((u,i)=>`<span><img src="${u}" alt=""><button type="button" data-rm="${i}" aria-label="Retirer cette photo">✕</button></span>`).join('')}</div>`:'Aucune photo'};
+$('prev').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){curImgs.splice(+b.dataset.rm,1);showPrev()}};
+async function shrinkAll(files){const out=[];let bad=0;for(const f of files){try{out.push(await shrink(f))}catch{bad++}}if(bad)toast(`${bad} image(s) illisible(s)`);return out}
+function resetForm(){editId=null;curImgs=[];$('form').reset();$('prev').innerHTML='Aucune photo';$('formt').textContent='Ajouter un avion';$('cancel').hidden=true}
 $('cancel').onclick=resetForm;
 $('f-img').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;
- try{curImg=await shrink(f);$('prev').innerHTML=`<img src="${curImg}" alt="Aperçu">`}catch{toast('Impossible de lire cette image.')}
+ const fs=[...e.target.files];if(!fs.length)return;$('prev').textContent='Préparation des photos…';
+ curImgs=curImgs.concat(await shrinkAll(fs));showPrev();e.target.value='';
 };
+let quickId=null;
+$('quick').onchange=async e=>{
+ const fs=[...e.target.files],id=quickId;e.target.value='';if(!fs.length||!id)return;toast(`Préparation de ${fs.length} photo(s)…`);
+ const add=await shrinkAll(fs),m=mine.find(x=>x.id===id)||{id},cur=all.find(x=>x.id===id)||{};
+ const imgs=[...new Set([...imgsOf({...cur,...m}),...add])];
+ await DB.put({...m,image:'',images:imgs});mine=await DB.all();rebuild();renderList();toast(`${add.length} photo(s) ajoutée(s) à ${cur.nom||'cet appareil'}`)};
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);
- img.onload=()=>{const m=1200,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};
+ img.onload=()=>{const m=1000,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8))};
  img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u})}
 $('form').onsubmit=async e=>{
  e.preventDefault();const nom=$('f-nom').value.trim();if(!nom)return;
  const a={id:editId||'u-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nom,constructeur:$('f-cons').value.trim(),categorie:$('f-cat').value.trim()||'Autre',pays:$('f-pays').value.trim(),annee:+$('f-an').value||null,
-  code:$('f-code').value.trim(),surnom:$('f-surnom').value.trim(),alias:$('f-alias').value.split(',').map(s=>s.trim()).filter(Boolean),infos:$('f-infos').value.trim(),image:curImg,
+  code:$('f-code').value.trim(),surnom:$('f-surnom').value.trim(),alias:$('f-alias').value.split(',').map(s=>s.trim()).filter(Boolean),infos:$('f-infos').value.trim(),image:'',images:curImgs,
   moteurs:+$('f-mot').value||null,propulsion:$('f-prop').value,stab:$('f-stab').value.trim(),ailes:$('f-ailes').value,canards:$('f-canards').value.trim(),role:$('f-role').value};
  await DB.put(a);mine=await DB.all();rebuild();toast(editId?'Avion modifié':'Avion ajouté');resetForm();renderList();
 };
 $('list').onclick=async e=>{
- const ed=e.target.closest('[data-ed]'),del=e.target.closest('[data-del]');
- if(ed){const a=all.find(x=>x.id===ed.dataset.ed);if(!a)return;editId=a.id;curImg=a.image||'';
+ const ed=e.target.closest('[data-ed]'),del=e.target.closest('[data-del]'),ad=e.target.closest('[data-add]');
+ if(ad){quickId=ad.dataset.add;$('quick').click();return}
+ if(ed){const a=all.find(x=>x.id===ed.dataset.ed);if(!a)return;editId=a.id;curImgs=imgsOf(a);
   $('f-nom').value=a.nom;$('f-cons').value=a.constructeur||'';$('f-cat').value=a.categorie||'';$('f-pays').value=a.pays||'';$('f-an').value=a.annee||'';$('f-alias').value=(a.alias||[]).join(', ');$('f-code').value=a.code||'';$('f-surnom').value=a.surnom||'';$('f-infos').value=a.infos||'';
   $('f-mot').value=a.moteurs||'';$('f-prop').value=a.propulsion||'';$('f-stab').value=a.stab||'';$('f-ailes').value=a.ailes||'';$('f-canards').value=a.canards||'';$('f-role').value=a.role||'';
-  $('prev').innerHTML=curImg?`<img src="${curImg}" alt="Aperçu">`:'Aucune photo';$('formt').textContent='Modifier : '+a.nom;$('cancel').hidden=false;$('form').scrollIntoView({behavior:'smooth'})}
+  showPrev();$('formt').textContent='Modifier : '+a.nom;$('cancel').hidden=false;$('form').scrollIntoView({behavior:'smooth'})}
  if(del){const a=mine.find(x=>x.id===del.dataset.del);const b=a&&isBase(a.id);if(a&&await ask(b?`Remettre « ${a.nom} » comme dans la liste d'origine (photo et modifications effacées) ?`:`Supprimer « ${a.nom} » ?`)){await DB.del(a.id);mine=await DB.all();rebuild();renderList();toast(b?'Avion réinitialisé':'Avion supprimé')}}
 };
 function ask(q){return new Promise(r=>{$('cq').textContent=q;const d=$('confirm');d.showModal();$('cyes').onclick=()=>{d.close();r(true)};$('cno').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}
-$('exp').onclick=async()=>{
- if(!mine.length)return toast('Aucun avion à copier.');
- try{await navigator.clipboard.writeText(JSON.stringify(mine));toast(`${mine.length} appareil(s) copié(s) dans le presse-papiers`)}catch{toast('La copie a été refusée par le navigateur.')}
-};
+$('exp').onclick=()=>{
+ if(!mine.length)return toast('Rien à sauvegarder pour l\'instant.');
+ const u=URL.createObjectURL(new Blob([JSON.stringify(mine)],{type:'application/json'}));const l=document.createElement('a');
+ l.href=u;l.download='quiz-avions-mes-donnees-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+ const n=mine.reduce((s,a)=>s+imgsOf(a).length,0);toast(`Fichier téléchargé : ${mine.length} appareil(s), ${n} photo(s)`)};
 $('imp').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{const d=JSON.parse(await f.text());const arr=(Array.isArray(d)?d:[]).filter(a=>a&&a.nom);
-  for(const a of arr){await DB.put({...a,id:String(a.id||'u-'+Math.random().toString(36).slice(2)),demo:false})}
+  for(const a of arr){const id=String(a.id||'u-'+Math.random().toString(36).slice(2)),old=mine.find(x=>x.id===id);
+   await DB.put({...a,id,demo:false,image:'',images:[...new Set([...(old?imgsOf(old):[]),...imgsOf(a)])]})}
   mine=await DB.all();rebuild();renderList();toast(`${arr.length} avion(s) importé(s)`)}catch{toast('Fichier illisible.')}
  e.target.value='';
 };
@@ -666,6 +692,7 @@ $('reset').onclick=async()=>{if(await ask('Effacer toutes les statistiques et re
 
 $('unban').onclick=async()=>{if(!banned.size)return toast('Aucune photo retirée.');if(await ask(`Remettre les ${banned.size} photo(s) retirée(s) dans le quiz ?`)){banned=new Set();store.set('bannies',[]);renderList();toast('Photos rétablies')}};
 /* Démarrage */
+try{navigator.storage?.persist?.()}catch{}
 (async()=>{
  try{const r=await fetch('avions.json',{cache:'no-cache'});base=await r.json()}catch{base=window.AVIONS||[]}
  base=base.map(a=>({...a,id:String(a.id)}));
