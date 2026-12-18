@@ -12,7 +12,8 @@
   "surnom": "Super Tucano",
   "moteurs": 1,
   "propulsion": "Turbopropulseur",
-  "stab": "Bas"
+  "stab": "Bas",
+  "ailes": "Basse"
  },
  {
   "id": "awacs",
@@ -24,7 +25,8 @@
   "surnom": "Sentry",
   "moteurs": 4,
   "propulsion": "Turboréacteur",
-  "stab": "Bas"
+  "stab": "Bas",
+  "ailes": "Basse"
  },
  {
   "id": "cessna-206",
@@ -36,7 +38,8 @@
   "surnom": "Stationair",
   "moteurs": 1,
   "propulsion": "Moteur à pistons",
-  "stab": "Bas"
+  "stab": "Bas",
+  "ailes": "Haute"
  },
  {
   "id": "cessna-208-caravan",
@@ -48,7 +51,8 @@
   "surnom": "Caravan",
   "moteurs": 1,
   "propulsion": "Turbopropulseur",
-  "stab": "Bas"
+  "stab": "Bas",
+  "ailes": "Haute"
  },
  {
   "id": "eurofighter-typhoon",
@@ -60,7 +64,8 @@
   "surnom": "Typhoon",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Aucun (delta à canards)"
+  "stab": "Aucun (delta à canards)",
+  "ailes": "Médiane"
  },
  {
   "id": "f-5-tiger",
@@ -72,7 +77,8 @@
   "surnom": "Tiger",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Bas"
+  "stab": "Bas",
+  "ailes": "Basse"
  },
  {
   "id": "f-15-eagle",
@@ -84,7 +90,8 @@
   "surnom": "Eagle",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Médian"
+  "stab": "Médian",
+  "ailes": "Haute"
  },
  {
   "id": "f-16-falcon",
@@ -96,7 +103,8 @@
   "surnom": "Falcon",
   "moteurs": 1,
   "propulsion": "Turboréacteur",
-  "stab": "Médian"
+  "stab": "Médian",
+  "ailes": "Médiane"
  },
  {
   "id": "f-18-hornet",
@@ -108,7 +116,8 @@
   "surnom": "Hornet",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Médian"
+  "stab": "Médian",
+  "ailes": "Médiane"
  },
  {
   "id": "f-35-lightning",
@@ -120,7 +129,8 @@
   "surnom": "Lightning",
   "moteurs": 1,
   "propulsion": "Turboréacteur",
-  "stab": "Médian"
+  "stab": "Médian",
+  "ailes": "Médiane"
  },
  {
   "id": "harrier-av-8",
@@ -135,7 +145,8 @@
   "surnom": "Harrier",
   "moteurs": 1,
   "propulsion": "Turboréacteur",
-  "stab": "Haut"
+  "stab": "Haut",
+  "ailes": "Haute"
  },
  {
   "id": "j-10-chinois",
@@ -147,7 +158,8 @@
   "surnom": "Firebird",
   "moteurs": 1,
   "propulsion": "Turboréacteur",
-  "stab": "Aucun (delta à canards)"
+  "stab": "Aucun (delta à canards)",
+  "ailes": "Médiane"
  },
  {
   "id": "j-20-fagin-firefang",
@@ -162,7 +174,8 @@
   "surnom": "Fagin",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Aucun (delta à canards)"
+  "stab": "Aucun (delta à canards)",
+  "ailes": "Médiane"
  },
  {
   "id": "mig-23-27-flogger",
@@ -174,7 +187,8 @@
   "surnom": "Flogger",
   "moteurs": 1,
   "propulsion": "Turboréacteur",
-  "stab": "Médian"
+  "stab": "Médian",
+  "ailes": "Haute"
  },
  {
   "id": "mig-29-fulcrum",
@@ -186,7 +200,8 @@
   "surnom": "Fulcrum",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Médian"
+  "stab": "Médian",
+  "ailes": "Médiane"
  },
  {
   "id": "mig-31-foxhound",
@@ -198,7 +213,8 @@
   "surnom": "Foxhound",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Médian"
+  "stab": "Médian",
+  "ailes": "Haute"
  },
  {
   "id": "mirage-2000",
@@ -208,7 +224,8 @@
   "image": "",
   "moteurs": 1,
   "propulsion": "Turboréacteur",
-  "stab": "Aucun (delta)"
+  "stab": "Aucun (delta)",
+  "ailes": "Basse"
  },
  {
   "id": "pc-12-pilatus",
@@ -220,7 +237,8 @@
   "surnom": "Pilatus",
   "moteurs": 1,
   "propulsion": "Turbopropulseur",
-  "stab": "En T"
+  "stab": "En T",
+  "ailes": "Basse"
  },
  {
   "id": "rafale",
@@ -230,7 +248,8 @@
   "image": "",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Aucun (delta à canards)"
+  "stab": "Aucun (delta à canards)",
+  "ailes": "Basse"
  },
  {
   "id": "short-330-360",
@@ -240,7 +259,8 @@
   "image": "",
   "moteurs": 2,
   "propulsion": "Turbopropulseur",
-  "stab": "Haut (330, double dérive) / bas (360)"
+  "stab": "Haut (330, double dérive) / bas (360)",
+  "ailes": "Haute"
  },
  {
   "id": "su-17-20-22-fitter",
@@ -252,7 +272,8 @@
   "surnom": "Fitter",
   "moteurs": 1,
   "propulsion": "Turboréacteur",
-  "stab": "Médian"
+  "stab": "Médian",
+  "ailes": "Médiane"
  },
  {
   "id": "su-24-fencer",
@@ -264,7 +285,8 @@
   "surnom": "Fencer",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Médian"
+  "stab": "Médian",
+  "ailes": "Haute"
  },
  {
   "id": "su-25-frogfoot",
@@ -276,7 +298,8 @@
   "surnom": "Frogfoot",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Médian"
+  "stab": "Médian",
+  "ailes": "Haute"
  },
  {
   "id": "su-27-30-33-35-flanker",
@@ -288,7 +311,8 @@
   "surnom": "Flanker",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Médian"
+  "stab": "Médian",
+  "ailes": "Médiane"
  },
  {
   "id": "su-57-felon",
@@ -300,7 +324,8 @@
   "surnom": "Felon",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Médian"
+  "stab": "Médian",
+  "ailes": "Médiane"
  },
  {
   "id": "jas-39-gripen-fab-gripen-f-39e",
@@ -315,7 +340,8 @@
   "surnom": "Gripen",
   "moteurs": 1,
   "propulsion": "Turboréacteur",
-  "stab": "Aucun (delta à canards)"
+  "stab": "Aucun (delta à canards)",
+  "ailes": "Médiane"
  },
  {
   "id": "tornado",
@@ -325,7 +351,8 @@
   "image": "",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Bas"
+  "stab": "Bas",
+  "ailes": "Haute"
  },
  {
   "id": "a400m",
@@ -337,7 +364,8 @@
   "surnom": "Atlas",
   "moteurs": 4,
   "propulsion": "Turbopropulseur",
-  "stab": "En T"
+  "stab": "En T",
+  "ailes": "Haute"
  },
  {
   "id": "airbus-a330-mrtt",
@@ -349,7 +377,8 @@
   "surnom": "Phénix",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Bas"
+  "stab": "Bas",
+  "ailes": "Basse"
  },
  {
   "id": "atlantique-2",
@@ -361,7 +390,8 @@
   "surnom": "Atlantique",
   "moteurs": 2,
   "propulsion": "Turbopropulseur",
-  "stab": "Bas"
+  "stab": "Bas",
+  "ailes": "Médiane"
  },
  {
   "id": "beechcraft-rc-12k-kookiya",
@@ -373,7 +403,8 @@
   "surnom": "Kookiya",
   "moteurs": 2,
   "propulsion": "Turbopropulseur",
-  "stab": "En T"
+  "stab": "En T",
+  "ailes": "Basse"
  },
  {
   "id": "c-5-galaxy",
@@ -385,7 +416,8 @@
   "surnom": "Galaxy",
   "moteurs": 4,
   "propulsion": "Turboréacteur",
-  "stab": "En T"
+  "stab": "En T",
+  "ailes": "Haute"
  },
  {
   "id": "c-17-globemaster-iii",
@@ -397,7 +429,8 @@
   "surnom": "Globemaster III",
   "moteurs": 4,
   "propulsion": "Turboréacteur",
-  "stab": "En T"
+  "stab": "En T",
+  "ailes": "Haute"
  },
  {
   "id": "c-27j-spartan",
@@ -409,7 +442,8 @@
   "surnom": "Spartan",
   "moteurs": 2,
   "propulsion": "Turbopropulseur",
-  "stab": "Bas"
+  "stab": "Bas",
+  "ailes": "Haute"
  },
  {
   "id": "c-130-hercules",
@@ -421,7 +455,8 @@
   "surnom": "Hercules",
   "moteurs": 4,
   "propulsion": "Turbopropulseur",
-  "stab": "Bas"
+  "stab": "Bas",
+  "ailes": "Haute"
  },
  {
   "id": "casa-cn-235-295",
@@ -431,7 +466,8 @@
   "image": "",
   "moteurs": 2,
   "propulsion": "Turbopropulseur",
-  "stab": "Bas"
+  "stab": "Bas",
+  "ailes": "Haute"
  },
  {
   "id": "embraer-c-ou-r-99",
@@ -441,7 +477,8 @@
   "image": "",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "En T"
+  "stab": "En T",
+  "ailes": "Basse"
  },
  {
   "id": "embraer-emb-110",
@@ -453,7 +490,8 @@
   "surnom": "Bandeirante",
   "moteurs": 2,
   "propulsion": "Turbopropulseur",
-  "stab": "Bas"
+  "stab": "Bas",
+  "ailes": "Basse"
  },
  {
   "id": "embraer-kc-390-c-390-millennium",
@@ -468,7 +506,8 @@
   "surnom": "Millennium",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "En T"
+  "stab": "En T",
+  "ailes": "Haute"
  },
  {
   "id": "e-2c-hawkeye",
@@ -480,7 +519,8 @@
   "surnom": "Hawkeye",
   "moteurs": 2,
   "propulsion": "Turbopropulseur",
-  "stab": "Haut (4 dérives)"
+  "stab": "Haut (4 dérives)",
+  "ailes": "Haute"
  },
  {
   "id": "il-76-candid",
@@ -492,7 +532,8 @@
   "surnom": "Candid",
   "moteurs": 4,
   "propulsion": "Turboréacteur",
-  "stab": "En T"
+  "stab": "En T",
+  "ailes": "Haute"
  },
  {
   "id": "l-410-turbolet",
@@ -504,7 +545,8 @@
   "surnom": "Turbolet",
   "moteurs": 2,
   "propulsion": "Turbopropulseur",
-  "stab": "Haut"
+  "stab": "Haut",
+  "ailes": "Haute"
  },
  {
   "id": "p-3-orion",
@@ -516,7 +558,8 @@
   "surnom": "Orion",
   "moteurs": 4,
   "propulsion": "Turbopropulseur",
-  "stab": "Bas"
+  "stab": "Bas",
+  "ailes": "Basse"
  },
  {
   "id": "ah-1-cobra-super-cobra",
@@ -528,7 +571,8 @@
   ],
   "image": "",
   "code": "AH-1",
-  "surnom": "Cobra"
+  "surnom": "Cobra",
+  "role": "Combat"
  },
  {
   "id": "ah-64-apache-longbow",
@@ -540,7 +584,8 @@
   ],
   "image": "",
   "code": "AH-64",
-  "surnom": "Apache"
+  "surnom": "Apache",
+  "role": "Combat"
  },
  {
   "id": "black-hawk-uh-60-ch-60-mh-60",
@@ -554,7 +599,8 @@
   ],
   "image": "",
   "code": "UH-60",
-  "surnom": "Black Hawk"
+  "surnom": "Black Hawk",
+  "role": "Transport"
  },
  {
   "id": "caracal-ec725",
@@ -566,7 +612,8 @@
   ],
   "image": "",
   "code": "EC725",
-  "surnom": "Caracal"
+  "surnom": "Caracal",
+  "role": "Transport"
  },
  {
   "id": "ch-47-chinook",
@@ -575,7 +622,8 @@
   "alias": [],
   "image": "",
   "code": "CH-47",
-  "surnom": "Chinook"
+  "surnom": "Chinook",
+  "role": "Transport"
  },
  {
   "id": "ch-53-stallion",
@@ -584,7 +632,8 @@
   "alias": [],
   "image": "",
   "code": "CH-53",
-  "surnom": "Stallion"
+  "surnom": "Stallion",
+  "role": "Transport"
  },
  {
   "id": "cougar-as532",
@@ -596,7 +645,8 @@
   ],
   "image": "",
   "code": "AS532",
-  "surnom": "Cougar"
+  "surnom": "Cougar",
+  "role": "Transport"
  },
  {
   "id": "defender-md-500",
@@ -605,14 +655,16 @@
   "alias": [],
   "image": "",
   "code": "MD 500",
-  "surnom": "Defender"
+  "surnom": "Defender",
+  "role": "Léger / reconnaissance"
  },
  {
   "id": "ec135",
   "nom": "EC135",
   "categorie": "Hélicoptères",
   "alias": [],
-  "image": ""
+  "image": "",
+  "role": "Léger / reconnaissance"
  },
  {
   "id": "ec145-uh-72a-lakota",
@@ -624,7 +676,8 @@
   ],
   "image": "",
   "code": "UH-72A",
-  "surnom": "Lakota"
+  "surnom": "Lakota",
+  "role": "Transport"
  },
  {
   "id": "ec665-tigre",
@@ -633,7 +686,8 @@
   "alias": [],
   "image": "",
   "code": "EC665",
-  "surnom": "Tigre"
+  "surnom": "Tigre",
+  "role": "Combat"
  },
  {
   "id": "eh101-merlin",
@@ -642,7 +696,8 @@
   "alias": [],
   "image": "",
   "code": "EH101",
-  "surnom": "Merlin"
+  "surnom": "Merlin",
+  "role": "Transport"
  },
  {
   "id": "fennec-as550",
@@ -654,7 +709,8 @@
   ],
   "image": "",
   "code": "AS550",
-  "surnom": "Fennec"
+  "surnom": "Fennec",
+  "role": "Léger / reconnaissance"
  },
  {
   "id": "gazelle-sa341-342",
@@ -666,7 +722,8 @@
   ],
   "image": "",
   "code": "SA341/342",
-  "surnom": "Gazelle"
+  "surnom": "Gazelle",
+  "role": "Léger / reconnaissance"
  },
  {
   "id": "hal-dhruv",
@@ -675,7 +732,8 @@
   "alias": [],
   "image": "",
   "code": "HAL ALH",
-  "surnom": "Dhruv"
+  "surnom": "Dhruv",
+  "role": "Transport"
  },
  {
   "id": "iroquois-uh-1-bell-212",
@@ -687,7 +745,8 @@
   ],
   "image": "",
   "code": "UH-1",
-  "surnom": "Iroquois"
+  "surnom": "Iroquois",
+  "role": "Transport"
  },
  {
   "id": "ka-52-alligator",
@@ -696,7 +755,8 @@
   "alias": [],
   "image": "",
   "code": "Ka-52",
-  "surnom": "Alligator"
+  "surnom": "Alligator",
+  "role": "Combat"
  },
  {
   "id": "kiowa-oh-58",
@@ -708,7 +768,8 @@
   ],
   "image": "",
   "code": "OH-58",
-  "surnom": "Kiowa"
+  "surnom": "Kiowa",
+  "role": "Léger / reconnaissance"
  },
  {
   "id": "mi-8-mi-17-hip",
@@ -720,7 +781,8 @@
   ],
   "image": "",
   "code": "Mi-8/17",
-  "surnom": "Hip"
+  "surnom": "Hip",
+  "role": "Transport"
  },
  {
   "id": "mi-24-hind-mil-ah-2-sabre",
@@ -732,7 +794,8 @@
   ],
   "image": "",
   "code": "Mi-24",
-  "surnom": "Hind"
+  "surnom": "Hind",
+  "role": "Combat"
  },
  {
   "id": "mi-26-halo",
@@ -741,7 +804,8 @@
   "alias": [],
   "image": "",
   "code": "Mi-26",
-  "surnom": "Halo"
+  "surnom": "Halo",
+  "role": "Transport"
  },
  {
   "id": "mi-28-havoc",
@@ -750,7 +814,8 @@
   "alias": [],
   "image": "",
   "code": "Mi-28",
-  "surnom": "Havoc"
+  "surnom": "Havoc",
+  "role": "Combat"
  },
  {
   "id": "nh90-ca-man",
@@ -759,7 +824,8 @@
   "alias": [],
   "image": "",
   "code": "NH90",
-  "surnom": "Caïman"
+  "surnom": "Caïman",
+  "role": "Transport"
  },
  {
   "id": "panther-dauphin-as565",
@@ -771,7 +837,8 @@
   ],
   "image": "",
   "code": "AS565",
-  "surnom": "Panther"
+  "surnom": "Panther",
+  "role": "Léger / reconnaissance"
  },
  {
   "id": "puma-sa330",
@@ -783,7 +850,8 @@
   ],
   "image": "",
   "code": "SA330",
-  "surnom": "Puma"
+  "surnom": "Puma",
+  "role": "Transport"
  },
  {
   "id": "tai-t625",
@@ -792,7 +860,8 @@
   "alias": [],
   "image": "",
   "code": "T625",
-  "surnom": "Gökbey"
+  "surnom": "Gökbey",
+  "role": "Transport"
  },
  {
   "id": "ababil",
