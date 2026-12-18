@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz avions</title>
+<meta name="claude:search" content="Application de quiz d'identification d'aéronefs (avions, avions de transport, hélicoptères, drones) : on voit la photo d'un appareil et on doit retrouver son nom, en partie normale ou en mode infini jusqu'à la première erreur, en QCM ou en saisie libre, ou en associant code OTAN et nom. On peut choisir précisément les appareils à étudier. Elle contient aussi des fiches pour réviser, un écran pour ajouter ses propres avions avec photos, et des statistiques de progression. Interface bleu ciel avec accents rouges, façon signalétique d'aéroport. Quiz aviation, reconnaissance aérienne.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7fb,#0b1322);--card:light-dark(#fff,#142036);--ink:light-dark(#0d1b2e,#e8eef7);--mute:light-dark(#5a6b82,#9aabc2);
+--sky:light-dark(#1663d6,#2f7cf0);--sky2:light-dark(#e3edfb,#1a2c4a);--red:#e2362b;--ok:light-dark(#11804a,#3ccf86);--line:light-dark(#d6e0ec,#243553)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{background:var(--sky);color:#fff;position:sticky;top:0;z-index:5}
+.bar{max-width:1100px;margin:auto;display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:700 26px "Barlow Condensed";letter-spacing:.5px}
+.logo svg{width:34px;height:34px}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+nav button{background:none;border:0;color:#fff;opacity:.8;padding:10px 14px;min-height:44px;border-radius:10px;font-weight:600;white-space:nowrap}
+nav button.on{opacity:1;background:rgba(255,255,255,.18)}
+main{max-width:1100px;margin:auto;padding:20px 16px 60px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.btn{border:0;border-radius:12px;min-height:48px;padding:10px 20px;font-weight:600;background:var(--sky2);color:var(--ink)}
+.btn.main{background:var(--red);color:#fff;font-size:18px}
+.btn.blue{background:var(--sky);color:#fff}
+.btn.small{min-height:40px;padding:6px 14px;font-size:15px}
+.mute{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
+.chip.on{border-color:var(--sky);background:var(--sky);color:#fff}
+label.f{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=number],input[type=search],select,textarea{width:100%;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+textarea{min-height:80px;resize:vertical}
+
+/* Accueil */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.hero h1{font-size:clamp(34px,6vw,52px)}
+.board{background:#0d1b2e;color:#ffd84a;border-radius:16px;padding:18px;font:600 18px "Barlow Condensed";display:grid;gap:6px;align-content:start}
+.board .row{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:10px;border-bottom:1px solid #22344f;padding:6px 0}
+.board .row span:last-child{color:#7fd1ff}
+.board b{color:#fff;font-size:22px;display:block;margin-bottom:4px}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mode{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:14px;text-align:left;min-height:96px}
+.mode b{font:700 22px "Barlow Condensed";display:block}
+.mode small{color:var(--mute);font-size:14px;line-height:1.3;display:block}
+.mode.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+
+/* Quiz */
+.qtop{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-weight:600}
+.prog{flex:1;height:10px;background:var(--sky2);border-radius:9px;overflow:hidden;min-width:120px}
+.prog i{display:block;height:100%;background:var(--sky);transition:width .3s}
+.photo{position:relative;background:#0d1b2e;border-radius:16px;overflow:hidden;aspect-ratio:16/9;max-height:58vh;width:100%;display:grid;place-items:center}
+.photo img{width:100%;height:100%;object-fit:contain}
+.photo .cat{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:3px 10px;font-size:14px}
+.prompt{background:#0d1b2e;color:#fff;border-radius:16px;padding:36px 20px;text-align:center;display:grid;gap:8px}
+.prompt[hidden],.sw[hidden],.photo[hidden],.prog[hidden]{display:none}.prompt small{color:#9aabc2;font-size:17px}
+.prompt b{font:700 clamp(36px,8vw,60px) "Barlow Condensed";color:#ffd84a;line-height:1.05}
+details#adv{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg)}
+details#adv summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;color:var(--sky)}
+#advlist{display:grid;gap:14px;padding-bottom:14px;max-height:60vh;overflow:auto}
+.gh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.gh b{font:700 20px "Barlow Condensed";margin-right:auto}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 10px}
+.checks label{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px;cursor:pointer}
+.checks input{width:20px;height:20px;flex:none}
+.badph{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:8px;padding:6px 12px;min-height:40px;font-weight:600;font-size:14px}
+.credit{font-size:13px;color:var(--mute)}.credit a{color:inherit}
+.warn{background:color-mix(in srgb,var(--red) 12%,var(--card));border:1px solid var(--red);border-radius:12px;padding:10px 14px;font-size:15px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.choice{border:2px solid var(--line);background:var(--card);border-radius:14px;min-height:60px;padding:10px 14px;font-weight:600;font-size:17px;text-align:left;display:flex;gap:10px;align-items:center}
+.choice kbd{font:600 13px Barlow;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.choice.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.choice.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 15%,var(--card))}
+.typed{display:flex;gap:10px;margin-top:14px}
+.typed input{flex:1}
+.fb{margin-top:14px;padding:14px 16px;border-radius:14px;display:none;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.fb.show{display:flex}
+.fb.ok{background:color-mix(in srgb,var(--ok) 15%,var(--card));border:1px solid var(--ok)}
+.fb.ko{background:color-mix(in srgb,var(--red) 12%,var(--card));border:1px solid var(--red)}
+.fb p{margin:0}
+
+/* Résultat */
+.score{font:700 clamp(64px,14vw,110px) "Barlow Condensed";color:var(--sky);line-height:1}
+.miss{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
+.miss div{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.miss img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#0d1b2e}
+.miss p{margin:0;padding:8px 10px;font-size:15px}
+
+/* Fiches */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.tools input{flex:1 1 220px;width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.fiche{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0}
+.fiche img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#0d1b2e}
+.fiche div{padding:10px 12px}
+.fiche b{font:700 20px "Barlow Condensed";display:block}
+.fiche small{color:var(--mute)}
+.tag{display:inline-block;font-size:13px;border-radius:6px;padding:1px 8px;background:var(--sky2);margin-top:4px}
+
+/* Gestion */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.preview{margin-top:10px;border-radius:12px;overflow:hidden;background:#0d1b2e;aspect-ratio:16/10;display:grid;place-items:center;color:#9aabc2}
+.preview img{width:100%;height:100%;object-fit:cover}
+.list{display:grid;gap:8px;max-height:70vh;overflow:auto}
+.item{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px}
+.item img{width:72px;height:48px;object-fit:cover;border-radius:8px;background:#0d1b2e}
+.item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item small{color:var(--mute)}
+.item .acts{display:flex;gap:4px}
+.ico{border:0;background:var(--sky2);border-radius:10px;width:44px;height:44px;display:grid;place-items:center}
+.ico svg{width:20px;height:20px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
+.sw input{width:22px;height:22px}
+
+/* Stats */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi b{font:700 44px "Barlow Condensed";display:block;color:var(--sky)}
+.bars{display:grid;gap:8px;margin-top:10px}
+.brow{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px}
+.btrack{height:14px;background:var(--sky2);border-radius:8px;overflow:hidden}
+.btrack i{display:block;height:100%;border-radius:8px}
+
+/* Modale */
+dialog{border:0;border-radius:18px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(5,10,20,.65)}
+dialog img{width:100%;display:block;max-height:50vh;object-fit:contain;background:#0d1b2e}
+dialog .in{padding:18px 20px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20;max-width:90vw}
+.toast.on{opacity:1}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+
+@media(max-width:760px){
+ .hero,.two{grid-template-columns:minmax(0,1fr)}
+ .modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mode{min-height:0}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .choices{grid-template-columns:minmax(0,1fr)}
+ .choice{min-height:54px}
+ .logo{font-size:22px}
+ .typed{flex-wrap:wrap}.typed input{flex:1 1 100%}.typed .btn{flex:1}
+ .board{display:none}
+ #form{order:2}
+ nav{margin-left:0;width:100%}
+ nav button{flex:1;padding:8px 6px}
+ .brow{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3em}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="bar">
+  <div class="logo">
+   <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+   Quiz avions
+  </div>
+  <nav>
+   <button data-go="jouer" class="on">Jouer</button>
+   <button data-go="fiches">Fiches</button>
+   <button data-go="gestion">Mes avions</button>
+   <button data-go="stats">Stats</button>
+  </nav>
+ </div>
+</header>
+
+<main>
+<!-- ACCUEIL -->
+<section id="jouer" class="on">
+ <div class="hero">
+  <div class="card">
+   <h1>Saurez-vous reconnaître chaque appareil&nbsp;?</h1>
+   <p class="mute">Une photo s'affiche, trouvez l'avion. Choisissez un mode et une catégorie, puis décollez.</p>
+   <label class="f">Mode de jeu</label>
+   <div class="modes" id="modes">
+    <button class="mode on" data-mode="normal"><b>Normal</b><small>Une série de 10, 20 questions ou tous les appareils</small></button>
+    <button class="mode" data-mode="infini"><b>Infini</b><small>On joue jusqu'à la première erreur</small></button>
+    <button class="mode" data-mode="otan"><b>Code OTAN</b><small>Code OTAN → nom, et inversement</small></button>
+   </div>
+   <div id="repw"><label class="f">Type de réponse</label>
+   <div class="chips" id="reps"><button class="chip on" data-r="qcm">QCM · 4 propositions</button><button class="chip" data-r="saisie">Saisie libre</button></div></div>
+   <label class="f">Catégories</label>
+   <div class="chips" id="cats"></div>
+   <details id="adv"><summary>Options avancées : choisir les appareils<span id="advn"></span></summary>
+    <div class="tools"><input type="search" id="advq" placeholder="Filtrer…" aria-label="Filtrer les appareils"><button type="button" class="btn small" id="advreset">Tout réinclure</button></div>
+    <div id="advlist"></div>
+   </details>
+   <div id="nbw"><label class="f">Nombre de questions</label>
+   <div class="chips" id="nbs">
+    <button class="chip on" data-n="10">10</button>
+    <button class="chip" data-n="20">20</button>
+    <button class="chip" data-n="0">Tous</button>
+   </div></div>
+   <label class="sw" style="margin-top:10px" id="photow"><input type="checkbox" id="photo"> Seulement les appareils qui ont une photo</label>
+   <p style="margin-top:14px"><button class="btn main" id="start">Décoller&nbsp;!</button></p>
+   <p class="mute" id="pool" style="margin:0;font-size:14px"></p>
+   <p class="warn" id="netwarn" hidden>Les photos en ligne (Wikimedia Commons) ne peuvent pas s'afficher ici : ce lecteur bloque les images venant d'autres sites. Ouvrez l'appli depuis son dossier (fichier index.html) ou depuis son adresse web pour les voir.</p>
+  </div>
+  <div class="board" aria-label="Tableau des départs">
+   <b>Départs · Meilleurs scores</b>
+   <div id="board"></div>
+  </div>
+ </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+ <div class="qtop">
+  <button class="btn small" id="quit">✕ Quitter</button>
+  <span id="qnum">1 / 10</span>
+  <div class="prog"><i id="progbar" style="width:0"></i></div>
+  <span id="qscore">0 pt</span>
+  </div>
+ <div class="photo" id="qphoto"><img id="qimg" alt="Appareil à identifier"><span class="cat" id="qcat"></span><button type="button" class="badph" id="bad">Mauvaise photo</button></div>
+ <div class="prompt" id="qtext" hidden></div>
+ <div class="choices" id="choices"></div>
+ <form class="typed" id="typed" hidden>
+  <input type="text" id="answer" autocomplete="off" placeholder="Nom de l'appareil…" aria-label="Votre réponse">
+  <button class="btn blue">Valider</button>
+  <button type="button" class="btn" id="skip">Passer</button>
+ </form>
+ <div class="fb" id="fb"><p id="fbtxt"></p><button class="btn blue" id="next">Suivant →</button></div>
+</section>
+
+<!-- RESULTAT -->
+<section id="result">
+ <div class="card" style="text-align:center">
+  <p class="mute" id="rmode" style="margin:0"></p>
+  <div class="score" id="rscore"></div>
+  <h2 id="rmsg" style="font-size:30px"></h2>
+  <p class="mute" id="rbest"></p>
+  <p><button class="btn main" id="again">Rejouer</button> <button class="btn" data-go="jouer">Menu</button></p>
+ </div>
+ <h2 style="margin-top:24px;font-size:26px" id="missh">À revoir</h2>
+ <div class="miss" id="miss"></div>
+</section>
+
+<!-- FICHES -->
+<section id="fiches">
+ <h1 style="font-size:40px">Fiches de révision</h1>
+ <div class="tools">
+  <input type="search" id="search" placeholder="Rechercher un avion, un constructeur, un pays…" aria-label="Rechercher">
+  <div class="chips" id="fcats"></div>
+ </div>
+ <div class="grid" id="grid"></div>
+</section>
+
+<!-- GESTION -->
+<section id="gestion">
+ <h1 style="font-size:40px">Mes avions</h1>
+ <p class="mute">Touchez le crayon d'un appareil pour lui ajouter une photo, ou ajoutez un nouvel appareil. Les photos sont enregistrées sur cet appareil (téléphone ou ordinateur).</p>
+ <div class="two">
+  <form class="card" id="form">
+   <h2 style="font-size:26px" id="formt">Ajouter un avion</h2>
+   <label class="f" for="f-nom">Nom *</label>
+   <input type="text" id="f-nom" required placeholder="ex. Dassault Rafale">
+   <div class="row2">
+    <div><label class="f" for="f-cons">Constructeur</label><input type="text" id="f-cons"></div>
+    <div><label class="f" for="f-cat">Catégorie</label><input type="text" id="f-cat" list="catlist" placeholder="Civil, Militaire…"></div>
+   </div>
+   <datalist id="catlist"></datalist>
+   <div class="row2">
+    <div><label class="f" for="f-pays">Pays</label><input type="text" id="f-pays"></div>
+    <div><label class="f" for="f-an">Premier vol</label><input type="number" id="f-an" inputmode="numeric" placeholder="ex. 1986"></div>
+   </div>
+   <div class="row2">
+    <div><label class="f" for="f-code">Code OTAN</label><input type="text" id="f-code" placeholder="ex. MiG-29"></div>
+    <div><label class="f" for="f-surnom">Nom</label><input type="text" id="f-surnom" placeholder="ex. Fulcrum"></div>
+   </div>
+   <label class="f" for="f-alias">Autres noms acceptés <span class="mute">(séparés par des virgules)</span></label>
+   <input type="text" id="f-alias" placeholder="ex. Rafale, Rafale M">
+   <label class="f" for="f-infos">Infos / indices de reconnaissance</label>
+   <textarea id="f-infos"></textarea>
+   <label class="f" for="f-img">Photo</label>
+   <input type="file" id="f-img" accept="image/*">
+   <div class="preview" id="prev">Aucune photo</div>
+   <p style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:0">
+    <button class="btn main">Enregistrer</button>
+    <button type="button" class="btn" id="cancel" hidden>Annuler</button>
+   </p>
+  </form>
+  <div>
+   <div class="tools" style="margin-top:0">
+    <input type="search" id="lsearch" placeholder="Rechercher…" aria-label="Rechercher dans la liste">
+    <label class="sw"><input type="checkbox" id="nophoto"> Sans photo</label>
+    <span class="mute" id="count"></span>
+   </div>
+   <div class="list" id="list"></div>
+   <div class="card" style="margin-top:16px">
+    <h3 style="font-size:22px">Sauvegarde et transfert</h3>
+    <p class="mute" style="font-size:15px">Pour passer vos photos du téléphone à l'ordinateur : copiez vos données ici, collez-les dans un fichier texte, puis importez-le sur l'autre appareil.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+     <button class="btn small blue" id="exp">Copier mes données</button>
+     <button type="button" class="btn small" id="unban">Rétablir les photos retirées</button>
+     <label class="btn small" style="display:inline-flex;align-items:center">Importer un fichier<input type="file" id="imp" accept=".json,.txt,application/json" hidden></label>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+ <h1 style="font-size:40px">Statistiques</h1>
+ <div class="kpis" style="margin-top:14px" id="kpis"></div>
+ <div class="card" style="margin-top:16px">
+  <h2 style="font-size:26px">Taux de réussite par appareil</h2>
+  <p class="mute" style="margin:4px 0 0;font-size:15px">Les appareils les moins bien reconnus d'abord.</p>
+  <div class="bars" id="bars"></div>
+ </div>
+ <p><button class="btn small" id="reset">Effacer les statistiques</button></p>
+</section>
+</main>
+
+<dialog id="dlg"></dialog>
+<dialog id="confirm"><div class="in"><h3 style="font-size:24px" id="cq"></h3><p style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" id="cno">Annuler</button><button class="btn main" id="cyes">Confirmer</button></p></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="avions.js"></script>
+<script src="photos.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
+
+/* Image de remplacement quand il n'y a pas de photo */
+const SIL={
+ avion:'<path fill="#2f7cf0" d="M300 40c-8 0-14 10-14 24v70L120 200v24l166-40v80l-40 28v18l54-14 54 14v-18l-40-28v-80l166 40v-24L314 134V64c0-14-6-24-14-24z"/>',
+ helico:'<g fill="#2f7cf0"><rect x="120" y="70" width="360" height="10" rx="5"/><rect x="295" y="78" width="10" height="30"/><ellipse cx="270" cy="160" rx="90" ry="50"/><rect x="340" y="148" width="170" height="16" rx="8"/><rect x="495" y="120" width="12" height="50" rx="6"/><rect x="200" y="215" width="160" height="8" rx="4"/></g>'
+};
+SIL.drone='<g fill="#2f7cf0"><rect x="80" y="150" width="440" height="14" rx="7"/><rect x="280" y="70" width="40" height="190" rx="20"/><rect x="230" y="230" width="140" height="10" rx="5"/><path d="M230 240l-30 30h40zM370 240l30 30h-40z"/></g>';
+const ph=a=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340"><rect width="600" height="340" fill="#0d1b2e"/>${/h[ée]lico/i.test(a.categorie)?SIL.helico:/drone/i.test(a.categorie)?SIL.drone:SIL.avion}<text x="300" y="315" fill="#9aabc2" font-family="sans-serif" font-size="20" text-anchor="middle">Photo à ajouter</text></svg>`);
+const pic=a=>a.image||ph(a);
+/* Photos Wikimedia Commons (photos.js) + photo perso éventuelle */
+const PH=(window.PHOTOS&&window.PHOTOS.items)||{};
+let banned=new Set(store.get('bannies',[]));const failed=new Set();let remoteOK=true;
+const remote=a=>remoteOK?(PH[a.id]?.photos||[]).filter(p=>!banned.has(p.u)&&!failed.has(p.u)):[];
+const photosOf=a=>[...(a.image?[{u:a.image,own:1}]:[]),...remote(a)];
+const hasPic=a=>photosOf(a).length>0;
+const cover=a=>photosOf(a)[0]?.u||ph(a);
+const lastPic={};
+function pickPhoto(a){const ps=photosOf(a);if(!ps.length)return null;let p=ps[Math.random()*ps.length|0];
+ if(ps.length>1&&p.u===lastPic[a.id])p=ps.find(x=>x.u!==p.u);lastPic[a.id]=p.u;return p}
+const credit=p=>p&&!p.own?`Photo : ${esc(p.a)} · ${p.lu?`<a href="${esc(p.lu)}" target="_blank" rel="noopener">${esc(p.l)}</a>`:esc(p.l)} · <a href="${esc(p.s)}" target="_blank" rel="noopener">source</a>`:(p?.own?'Photo : la vôtre':'');
+function testRemote(){return new Promise(res=>{const v=Object.values(PH).find(x=>x.photos?.length);if(!v)return res(true);
+ const i=new Image(),t=setTimeout(()=>res(false),12000);i.onload=()=>{clearTimeout(t);res(true)};i.onerror=()=>{clearTimeout(t);res(false)};i.src=v.photos[0].u})}
+/* Réponses acceptées : noms de la liste + noms Wikidata, avec leurs variantes (F16, F-16, Fighting Falcon…) */
+let ACC=new Map(),PRIM=new Map();
+function buildAcc(){
+ const gen=new Map(),add=(v,id)=>{if(v.length<3)return;if(!gen.has(v))gen.set(v,new Set());gen.get(v).add(id)};
+ const primAll=new Set();PRIM=new Map();
+ for(const a of all){
+  const prim=[a.nom,...(a.alias||[]),a.code,a.surnom,a.code&&a.surnom?a.code+' '+a.surnom:''].filter(Boolean);
+  PRIM.set(a.id,new Set(prim.map(norm)));prim.forEach(n=>primAll.add(norm(n)));
+  for(const n of [...prim,...(PH[a.id]?.noms||[])]){add(norm(n),a.id);const w=String(n).split(/\s+/).filter(Boolean);
+   for(let i=0;i<w.length;i++)for(let j=i+1;j<=w.length;j++){const seg=w.slice(i,j);if(j===w.length||seg.some(x=>/\d/.test(x)))add(norm(seg.join(' ')),a.id)}}
+ }
+ ACC=new Map(all.map(a=>[a.id,new Set(PRIM.get(a.id))]));
+ for(const [v,ids] of gen)if(ids.size===1){const id=[...ids][0];if(!primAll.has(v)||PRIM.get(id).has(v))ACC.get(id)?.add(v)}
+}
+
+/* Données : avions.json (partagé) + avions ajoutés sur l'appareil (IndexedDB) */
+let base=[],mine=[],all=[];
+const DB={db:null,
+ open(){return new Promise(r=>{try{const q=indexedDB.open('quiz-avions',1);q.onupgradeneeded=()=>q.result.createObjectStore('avions',{keyPath:'id'});q.onsuccess=()=>{this.db=q.result;r()};q.onerror=()=>r()}catch{r()}})},
+ tx(m){return this.db?.transaction('avions',m).objectStore('avions')},
+ all(){return new Promise(r=>{const s=this.tx('readonly');if(!s)return r(store.get('mine',[]));const q=s.getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])})},
+ put(a){return new Promise(r=>{const s=this.tx('readwrite');if(!s){const m=store.get('mine',[]).filter(x=>x.id!==a.id);m.push(a);store.set('mine',m);return r()}s.put(a).onsuccess=()=>r()})},
+ del(id){return new Promise(r=>{const s=this.tx('readwrite');if(!s){store.set('mine',store.get('mine',[]).filter(x=>x.id!==id));return r()}s.delete(id).onsuccess=()=>r()})}
+};
+const settings={demo:true,mode:'qcm',cats:[],n:10,photo:true,...store.get('settings',{})};
+const rebuild=()=>{const ov=new Map(mine.map(a=>[a.id,a])),ids=new Set(base.map(a=>a.id));all=[...base.filter(a=>!a.demo||settings.demo).map(a=>ov.has(a.id)?{...a,...ov.get(a.id)}:a),...mine.filter(a=>!ids.has(a.id))]};
+const isBase=id=>base.some(a=>a.id===id);
+const catsOf=list=>[...new Set(list.map(a=>a.categorie||'Autre'))].sort((a,b)=>a.localeCompare(b,'fr'));
+
+/* Navigation */
+const go=id=>{
+ if(Q.on&&id!=='quiz'){Q.on=false}
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id==='quiz'||id==='result')&&b.dataset.go==='jouer'));
+ ({jouer:renderHome,fiches:renderFiches,gestion:renderList,stats:renderStats}[id]||(()=>{}))();
+ scrollTo(0,0);
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+
+/* Accueil */
+if(['qcm','saisie','chrono'].includes(settings.mode)){settings.rep=settings.mode==='saisie'?'saisie':'qcm';settings.mode='normal'}
+if(!['normal','infini','otan'].includes(settings.mode))settings.mode='normal';
+settings.rep=settings.rep==='saisie'?'saisie':'qcm';settings.excl=settings.excl||[];
+const MODES={qcm:'Normal · QCM',saisie:'Normal · Saisie libre',infini:'Infini · QCM','infini-saisie':'Infini · Saisie libre',otan:'Code OTAN'};
+const recKey=(m,typed)=>m==='otan'?'otan':m==='infini'?(typed?'infini-saisie':'infini'):(typed?'saisie':'qcm');
+const fmt=(k,v)=>k.startsWith('infini')?v+' d\'affilée':v+' %';
+const inCats=a=>(!settings.cats.length||settings.cats.includes(a.categorie||'Autre'))&&!settings.excl.includes(a.id);
+const pool=()=>all.filter(a=>inCats(a)&&(settings.mode==='otan'?(a.code&&a.surnom):(!settings.photo||hasPic(a))));
+function renderHome(){
+ const cats=catsOf(all);settings.cats=settings.cats.filter(c=>cats.includes(c));
+ $('cats').innerHTML=`<button class="chip ${settings.cats.length?'':'on'}" data-c="">Toutes</button>`+cats.map(c=>`<button class="chip ${settings.cats.includes(c)?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+ document.querySelectorAll('#modes .mode').forEach(b=>b.classList.toggle('on',b.dataset.mode===settings.mode));
+ document.querySelectorAll('#reps .chip').forEach(b=>b.classList.toggle('on',b.dataset.r===settings.rep));
+ document.querySelectorAll('#nbs .chip').forEach(b=>b.classList.toggle('on',+b.dataset.n===settings.n));
+ const otan=settings.mode==='otan';
+ $('repw').hidden=otan;$('nbw').hidden=settings.mode==='infini';$('photow').hidden=otan;
+ const ex=settings.excl.filter(id=>all.some(a=>a.id===id)).length;
+ $('advn').textContent=ex?` · ${ex} exclu${ex>1?'s':''}`:'';
+ const p=pool().length,tot=all.filter(inCats).length;$('photo').checked=settings.photo;
+ $('pool').textContent=otan?(p<4?`Il faut au moins 4 appareils avec un code et un nom : ${p} dans la sélection.`:`${p} appareils avec un code OTAN et un nom dans la sélection.`)
+  :(p<4?`Il faut au moins 4 appareils pour jouer : ${p} dans la sélection. `:`${p} appareils dans la sélection. `)+(settings.photo&&p<tot?`${tot-p} n'ont pas encore de photo : ajoutez-les dans « Mes avions ».`:'');
+ $('start').disabled=p<4;
+ const best=store.get('best',{}),hist=store.get('hist',[]).filter(h=>MODES[h.m]);
+ const rows=Object.keys(MODES).map(m=>[MODES[m],best[m]!=null?fmt(m,best[m]):'—']);
+ hist.slice(-4).reverse().forEach(h=>rows.push([MODES[h.m],fmt(h.m,h.s),new Date(h.d).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})]));
+ const nm=Object.keys(MODES).length;
+ $('board').innerHTML=rows.map((r,i)=>`<div class="row"><span>${i<nm?'★':r[2]}</span><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join('')+(hist.length?'':'<p style="color:#9aabc2;margin:8px 0 0">Aucune partie pour l\'instant.</p>');
+ store.set('settings',settings);
+}
+$('modes').onclick=e=>{const b=e.target.closest('.mode');if(b){settings.mode=b.dataset.mode;renderHome()}};
+$('reps').onclick=e=>{const b=e.target.closest('.chip');if(b){settings.rep=b.dataset.r;renderHome()}};
+$('nbs').onclick=e=>{const b=e.target.closest('.chip');if(b){settings.n=+b.dataset.n;renderHome()}};
+$('cats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.dataset.c;
+ if(!c)settings.cats=[];else settings.cats=settings.cats.includes(c)?settings.cats.filter(x=>x!==c):[...settings.cats,c];renderHome();renderAdv()};
+
+/* Options avancées : choix appareil par appareil */
+function renderAdv(){
+ if(!$('adv').open)return;
+ const q=norm($('advq').value),ex=new Set(settings.excl);
+ const cats=catsOf(all).filter(c=>!settings.cats.length||settings.cats.includes(c));
+ $('advlist').innerHTML=cats.map(c=>{
+  const items=all.filter(a=>(a.categorie||'Autre')===c&&(!q||norm(a.nom+' '+(a.code||'')+' '+(a.surnom||'')).includes(q))).sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
+  if(!items.length)return'';
+  const on=items.filter(a=>!ex.has(a.id)).length;
+  return`<div class="grp"><div class="gh"><b>${esc(c)}</b><span class="mute">${on} / ${items.length}</span><button type="button" class="btn small" data-all="${esc(c)}">Tout</button><button type="button" class="btn small" data-none="${esc(c)}">Aucun</button></div>
+  <div class="checks">${items.map(a=>`<label><input type="checkbox" data-id="${esc(a.id)}" ${ex.has(a.id)?'':'checked'}> <span>${esc(a.nom)}</span></label>`).join('')}</div></div>`}).join('')||'<p class="empty">Aucun appareil.</p>';
+}
+$('adv').ontoggle=renderAdv;$('advq').oninput=renderAdv;
+$('advlist').onchange=e=>{const id=e.target.dataset.id;if(!id)return;
+ settings.excl=e.target.checked?settings.excl.filter(x=>x!==id):[...new Set([...settings.excl,id])];renderHome();renderAdv()};
+$('advlist').onclick=e=>{const b=e.target.closest('[data-all],[data-none]');if(!b)return;
+ const c=b.dataset.all??b.dataset.none,q=norm($('advq').value);
+ const ids=all.filter(a=>(a.categorie||'Autre')===c&&(!q||norm(a.nom+' '+(a.code||'')+' '+(a.surnom||'')).includes(q))).map(a=>a.id);
+ settings.excl=b.dataset.all!=null?settings.excl.filter(x=>!ids.includes(x)):[...new Set([...settings.excl,...ids])];renderHome();renderAdv()};
+$('advreset').onclick=()=>{settings.excl=[];renderHome();renderAdv()};
+
+/* Quiz */
+const Q={on:false};
+function startQuiz(){
+ const p=shuffle(pool());if(p.length<4)return;const m=settings.mode;
+ Object.assign(Q,{on:true,mode:m,typed:m!=='otan'&&settings.rep==='saisie',list:m==='infini'||!settings.n?p:p.slice(0,settings.n),i:0,score:0,good:0,miss:[],answered:false,over:false,pool:p,names:m==='otan'?all.filter(a=>a.code&&a.surnom):all});
+ Q.key=recKey(m,Q.typed);buildAcc();
+ go('quiz');Q.on=true;show();
+}
+$('start').onclick=startQuiz;$('photo').onchange=e=>{settings.photo=e.target.checked;renderHome()};$('again').onclick=startQuiz;
+function show(){
+ if(Q.mode==='infini'&&Q.i>=Q.list.length){Q.list=Q.list.concat(shuffle(Q.pool));}
+ const a=Q.list[Q.i];Q.cur=a;Q.answered=false;const otan=Q.mode==='otan';
+ $('qphoto').hidden=otan;$('qtext').hidden=!otan;
+ clearTimeout(Q.auto);
+ if(!otan){Q.photo=pickPhoto(a);$('qimg').src=Q.photo?.u||ph(a);$('qcat').textContent=a.categorie||'';$('bad').hidden=!Q.photo||!!Q.photo.own}
+ $('qnum').textContent=Q.mode==='infini'?`Série : ${Q.score}`:`${Q.i+1} / ${Q.list.length}`;
+ $('progbar').parentNode.hidden=Q.mode==='infini';
+ $('progbar').style.width=Q.i/Q.list.length*100+'%';
+ $('qscore').textContent=Q.score+' pt'+(Q.score>1?'s':'');
+ $('fb').className='fb';
+ $('typed').hidden=!Q.typed;$('choices').hidden=Q.typed;
+ if(Q.typed){$('answer').value='';$('answer').disabled=false;setTimeout(()=>$('answer').focus(),50);return}
+ const same=shuffle(Q.names.filter(x=>x.id!==a.id&&x.categorie===a.categorie));
+ const other=shuffle(Q.names.filter(x=>x.id!==a.id&&x.categorie!==a.categorie));
+ let cand=same.concat(other);
+ if(otan){
+  Q.dir=Math.random()<.5?'code':'nom';
+  const k=Q.dir==='code'?'code':'surnom',seen=new Set([norm(a[k])]);cand=cand.filter(x=>!seen.has(norm(x[k]))&&seen.add(norm(x[k])));
+  $('qtext').innerHTML=Q.dir==='code'?`<small>Quel est le code OTAN du</small><b>${esc(a.surnom)}</b><small>${esc(a.categorie||'')}</small>`:`<small>Quel est le nom du</small><b>${esc(a.code)}</b><small>${esc(a.categorie||'')}</small>`;
+ }
+ const lab=o=>otan?(Q.dir==='code'?o.code:o.surnom):o.nom;
+ Q.opts=shuffle([a,...cand.slice(0,3)]);
+ $('choices').innerHTML=Q.opts.map((o,k)=>`<button class="choice" data-k="${k}"><kbd>${k+1}</kbd>${esc(lab(o))}</button>`).join('');
+}
+const lev=(a,b)=>{const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+function accepts(a,txt){
+ const t=norm(txt);if(!t)return false;
+ if(!ACC.size)buildAcc();
+ const ok=ACC.get(a.id)||new Set();if(ok.has(t))return true;
+ return [...ok].some(m=>m.length>5&&!/\d/.test(m)&&lev(m,t)<=(m.length>10?2:1));
+}
+function answer(ok,picked){
+ if(Q.answered||!Q.on)return;Q.answered=true;const a=Q.cur;
+ if(Q.mode!=='otan'){const st=store.get('perf',{});const s=st[a.id]||{n:0,ok:0,nom:a.nom};s.n++;if(ok)s.ok++;s.nom=a.nom;st[a.id]=s;store.set('perf',st)}
+ if(ok){Q.good++;Q.score++}else Q.miss.push({a,picked,dir:Q.dir,photo:Q.photo});
+ if(Q.mode==='infini'&&!ok)Q.over=true;
+ $('qscore').textContent=Q.score+' pt'+(Q.score>1?'s':'');
+ if(Q.mode==='infini')$('qnum').textContent=`Série : ${Q.score}`;
+ if(!Q.typed)document.querySelectorAll('.choice').forEach((b,k)=>{if(Q.opts[k].id===a.id)b.classList.add('good');else if(picked&&Q.opts[k].id===picked.id)b.classList.add('bad');b.disabled=true});
+ else $('answer').disabled=true;
+ const cr=Q.mode!=='otan'&&Q.photo?`<br><small class="credit">${credit(Q.photo)}</small>`:'';
+ if(Q.mode==='infini'&&ok){
+  $('fbtxt').innerHTML=`<b>Bonne réponse&nbsp;!</b> ${esc(a.nom)}`+cr;$('fb').className='fb show ok';$('next').textContent='Suivant →';
+  const i=Q.i;Q.auto=setTimeout(()=>{if(Q.on&&Q.answered&&Q.i===i){Q.i++;show()}},1800);return}
+ const txt=Q.mode==='otan'?`<b>${esc(a.code)}</b> = <b>${esc(a.surnom)}</b>`:`<b>${esc(a.nom)}</b>`+(a.constructeur?` · ${esc(a.constructeur)}`:'');
+ $('fbtxt').innerHTML=(ok?'<b>Bonne réponse&nbsp;!</b> ':Q.over?`<b>Fin de la série (${Q.score}).</b> C'était `:'<b>Raté.</b> C\'était ')+txt+(a.infos&&Q.mode!=='otan'?`<br><span class="mute">${esc(a.infos)}</span>`:'')+cr;
+ $('fb').className='fb show '+(ok?'ok':'ko');$('next').hidden=false;$('next').textContent=Q.over||Q.i+1>=Q.list.length?'Voir le résultat':'Suivant →';$('next').focus();
+}
+$('choices').onclick=e=>{const b=e.target.closest('.choice');if(!b)return;const o=Q.opts[+b.dataset.k];answer(o.id===Q.cur.id,o)};
+$('typed').onsubmit=e=>{e.preventDefault();if(!Q.answered)answer(accepts(Q.cur,$('answer').value),null)};
+$('skip').onclick=()=>answer(false,null);
+$('next').onclick=()=>{clearTimeout(Q.auto);Q.i++;if(Q.over||(Q.mode!=='infini'&&Q.i>=Q.list.length))finish();else show()};
+$('bad').onclick=()=>{const p=Q.photo;if(!Q.on||!p||p.own)return;
+ banned.add(p.u);store.set('bannies',[...banned]);toast('Photo retirée définitivement du quiz');
+ if(Q.answered){$('bad').hidden=true;return}
+ const n=pickPhoto(Q.cur);
+ if(n){Q.photo=n;$('qimg').src=n.u;$('bad').hidden=!!n.own}
+ else{toast('Plus aucune photo pour cet appareil : question passée');Q.pool=Q.pool.filter(x=>x.id!==Q.cur.id);Q.list.splice(Q.i,1);
+  if(Q.pool.length<1||(Q.mode!=='infini'&&Q.i>=Q.list.length))finish();else show()}};
+$('qimg').onerror=()=>{const p=Q.photo;if(!Q.on||!p||p.own)return;failed.add(p.u);const n=pickPhoto(Q.cur);if(n&&n.u!==p.u){Q.photo=n;$('qimg').src=n.u}};
+$('quit').onclick=()=>{Q.on=false;go('jouer')};
+document.addEventListener('keydown',e=>{
+ if(!$('quiz').classList.contains('on')||!Q.on)return;
+ if(!Q.answered&&!Q.typed&&/^[1-4]$/.test(e.key)){const b=document.querySelector(`.choice[data-k="${e.key-1}"]`);b?.click()}
+ else if(Q.answered&&e.key==='Enter'&&$('fb').classList.contains('show')&&document.activeElement!==$('next')){e.preventDefault();$('next').click()}
+});
+function finish(){
+ if(!Q.on)return;Q.on=false;const m=Q.mode,k=Q.key;
+ const total=m==='infini'?Q.score+1:Q.list.length;
+ const pct=total?Math.round(Q.good/total*100):0;const val=m==='infini'?Q.score:pct;
+ const best=store.get('best',{});const rec=best[k]==null||val>best[k];if(rec){best[k]=val;store.set('best',best)}
+ const hist=store.get('hist',[]);hist.push({m:k,s:val,d:Date.now(),g:Q.good,t:total});store.set('hist',hist.slice(-200));
+ $('rmode').textContent=MODES[k];
+ $('rscore').textContent=m==='infini'?Q.score:pct+' %';
+ const pl=n=>n>1?'s':'';
+ $('rmsg').textContent=m==='infini'?`bonne${pl(Q.score)} réponse${pl(Q.score)} d'affilée`
+  :(pct===100?'Sans faute, commandant !':pct>=70?'Bel atterrissage !':pct>=40?'Quelques turbulences…':'Retour à l\'école de pilotage !')+` (${Q.good}/${total})`;
+ $('rbest').textContent=rec?'Nouveau record !':`Record : ${fmt(k,best[k])}`;
+ $('missh').hidden=!Q.miss.length;
+ $('miss').innerHTML=Q.miss.map(x=>m==='otan'
+  ?`<div><p><b>${esc(x.a.code)}</b> = <b>${esc(x.a.surnom)}</b>${x.picked?`<br><span class="mute">Vous : ${esc(x.dir==='code'?x.picked.code:x.picked.surnom)}</span>`:''}</p></div>`
+  :`<div><img src="${esc(x.photo?.u||cover(x.a))}" alt=""><p><b>${esc(x.a.nom)}</b>${x.picked?`<br><span class="mute">Vous : ${esc(x.picked.nom)}</span>`:''}</p></div>`).join('');
+ go('result');
+}
+
+/* Fiches */
+let fcat='';
+function renderFiches(){
+ const cats=catsOf(all);if(fcat&&!cats.includes(fcat))fcat='';
+ $('fcats').innerHTML=['',...cats].map(c=>`<button class="chip ${c===fcat?'on':''}" data-c="${esc(c)}">${c?esc(c):'Toutes'}</button>`).join('');
+ const q=norm($('search').value);
+ const list=all.filter(a=>(!fcat||a.categorie===fcat)&&(!q||norm([a.nom,a.constructeur,a.pays,a.categorie,...(a.alias||[])].join(' ')).includes(q))).sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
+ $('grid').innerHTML=list.length?list.map(a=>`<button class="fiche" data-id="${esc(a.id)}"><img src="${esc(cover(a))}" alt="" loading="lazy"><div><b>${esc(a.nom)}</b><small>${esc([a.constructeur,a.pays].filter(Boolean).join(' · '))}</small><br><span class="tag">${esc(a.categorie||'Autre')}</span>${a.demo?' <span class="tag">exemple</span>':''}</div></button>`).join(''):'<p class="empty">Aucun appareil trouvé.</p>';
+}
+$('search').oninput=renderFiches;
+$('fcats').onclick=e=>{const b=e.target.closest('.chip');if(b){fcat=b.dataset.c;renderFiches()}};
+$('grid').onclick=e=>{const b=e.target.closest('.fiche');if(b)openFiche(all.find(a=>a.id===b.dataset.id))};
+function openFiche(a){
+ if(!a)return;const p=store.get('perf',{})[a.id],ph1=photosOf(a)[0];
+ $('dlg').innerHTML=`<img src="${esc(cover(a))}" alt="${esc(a.nom)}"><div class="in">${ph1?`<p class="credit" style="margin:0 0 8px">${credit(ph1)} · ${remote(a).length} photo${remote(a).length>1?'s':''} en ligne</p>`:''}<h2 style="font-size:32px">${esc(a.nom)}</h2>
+ <p class="mute" style="margin:4px 0">${esc([a.constructeur,a.pays,a.annee&&('premier vol '+a.annee)].filter(Boolean).join(' · '))}</p>
+ <span class="tag">${esc(a.categorie||'Autre')}</span>${a.code&&a.surnom?` <span class="tag">Code OTAN : ${esc(a.code)} · Nom : ${esc(a.surnom)}</span>`:''}${a.alias?.length?`<p style="font-size:15px">Aussi appelé : ${esc(a.alias.join(', '))}</p>`:''}
+ ${a.infos?`<p>${esc(a.infos)}</p>`:''}${p?`<p class="mute">Reconnu ${p.ok} fois sur ${p.n}.</p>`:''}
+ <p style="text-align:right;margin-bottom:0"><button class="btn" id="dclose">Fermer</button></p></div>`;
+ $('dlg').showModal();$('dclose').onclick=()=>$('dlg').close();
+}
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+
+/* Gestion */
+let editId=null,curImg='';
+function renderList(){
+ $('catlist').innerHTML=[...new Set(['Civil','Militaire','Hélicoptère',...catsOf(all)])].map(c=>`<option value="${esc(c)}">`).join('');
+ const q=norm($('lsearch').value),np=$('nophoto').checked;
+ const list=all.filter(a=>(!q||norm(a.nom+' '+(a.categorie||'')).includes(q))&&(!np||!hasPic(a)));
+ const withP=all.filter(hasPic).length;
+ $('count').textContent=`${all.length} appareils · ${withP} avec photo`+(banned.size?` · ${banned.size} photo${banned.size>1?'s':''} retirée${banned.size>1?'s':''}`:'');
+ const row=a=>{const b=isBase(a.id),ov=b&&mine.some(m=>m.id===a.id);return`<div class="item"><img src="${esc(cover(a))}" alt="" loading="lazy"><div><b>${esc(a.nom)}</b><small>${esc(a.categorie||'')}${remote(a).length?` · ${remote(a).length} photos`:''}${hasPic(a)?'':' · <span style="color:var(--red)">sans photo</span>'}</small></div>
+  <div class="acts"><button class="ico" data-ed="${esc(a.id)}" aria-label="Modifier ${esc(a.nom)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.2V21h3.8L17.8 10l-3.8-3.8zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8z"/></svg></button>${!b||ov?`<button class="ico" data-del="${esc(a.id)}" aria-label="${b?'Réinitialiser':'Supprimer'} ${esc(a.nom)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg></button>`:''}</div></div>`};
+ $('list').innerHTML=list.length?list.map(row).join(''):'<p class="empty">Aucun appareil.</p>';
+}
+$('lsearch').oninput=renderList;$('nophoto').onchange=renderList;
+function resetForm(){editId=null;curImg='';$('form').reset();$('prev').innerHTML='Aucune photo';$('formt').textContent='Ajouter un avion';$('cancel').hidden=true}
+$('cancel').onclick=resetForm;
+$('f-img').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{curImg=await shrink(f);$('prev').innerHTML=`<img src="${curImg}" alt="Aperçu">`}catch{toast('Impossible de lire cette image.')}
+};
+function shrink(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);
+ img.onload=()=>{const m=1200,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};
+ img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u})}
+$('form').onsubmit=async e=>{
+ e.preventDefault();const nom=$('f-nom').value.trim();if(!nom)return;
+ const a={id:editId||'u-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nom,constructeur:$('f-cons').value.trim(),categorie:$('f-cat').value.trim()||'Autre',pays:$('f-pays').value.trim(),annee:+$('f-an').value||null,
+  code:$('f-code').value.trim(),surnom:$('f-surnom').value.trim(),alias:$('f-alias').value.split(',').map(s=>s.trim()).filter(Boolean),infos:$('f-infos').value.trim(),image:curImg};
+ await DB.put(a);mine=await DB.all();rebuild();toast(editId?'Avion modifié':'Avion ajouté');resetForm();renderList();
+};
+$('list').onclick=async e=>{
+ const ed=e.target.closest('[data-ed]'),del=e.target.closest('[data-del]');
+ if(ed){const a=all.find(x=>x.id===ed.dataset.ed);if(!a)return;editId=a.id;curImg=a.image||'';
+  $('f-nom').value=a.nom;$('f-cons').value=a.constructeur||'';$('f-cat').value=a.categorie||'';$('f-pays').value=a.pays||'';$('f-an').value=a.annee||'';$('f-alias').value=(a.alias||[]).join(', ');$('f-code').value=a.code||'';$('f-surnom').value=a.surnom||'';$('f-infos').value=a.infos||'';
+  $('prev').innerHTML=curImg?`<img src="${curImg}" alt="Aperçu">`:'Aucune photo';$('formt').textContent='Modifier : '+a.nom;$('cancel').hidden=false;$('form').scrollIntoView({behavior:'smooth'})}
+ if(del){const a=mine.find(x=>x.id===del.dataset.del);const b=a&&isBase(a.id);if(a&&await ask(b?`Remettre « ${a.nom} » comme dans la liste d'origine (photo et modifications effacées) ?`:`Supprimer « ${a.nom} » ?`)){await DB.del(a.id);mine=await DB.all();rebuild();renderList();toast(b?'Avion réinitialisé':'Avion supprimé')}}
+};
+function ask(q){return new Promise(r=>{$('cq').textContent=q;const d=$('confirm');d.showModal();$('cyes').onclick=()=>{d.close();r(true)};$('cno').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}
+$('exp').onclick=async()=>{
+ if(!mine.length)return toast('Aucun avion à copier.');
+ try{await navigator.clipboard.writeText(JSON.stringify(mine));toast(`${mine.length} appareil(s) copié(s) dans le presse-papiers`)}catch{toast('La copie a été refusée par le navigateur.')}
+};
+$('imp').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const d=JSON.parse(await f.text());const arr=(Array.isArray(d)?d:[]).filter(a=>a&&a.nom);
+  for(const a of arr){await DB.put({...a,id:String(a.id||'u-'+Math.random().toString(36).slice(2)),demo:false})}
+  mine=await DB.all();rebuild();renderList();toast(`${arr.length} avion(s) importé(s)`)}catch{toast('Fichier illisible.')}
+ e.target.value='';
+};
+
+/* Stats */
+function renderStats(){
+ const hist=store.get('hist',[]),best=store.get('best',{}),perf=store.get('perf',{});
+ const g=hist.reduce((s,h)=>s+(h.g||0),0),t=hist.reduce((s,h)=>s+(h.t||0),0);
+ $('kpis').innerHTML=[[hist.length,'Parties jouées'],[t?Math.round(g/t*100)+' %':'—','Réussite globale'],[best.qcm!=null?best.qcm+' %':'—','Record normal QCM'],[best.infini!=null?best.infini:'—','Record infini (série)']]
+  .map(k=>`<div class="card kpi"><b>${k[0]}</b><span class="mute">${k[1]}</span></div>`).join('');
+ const rows=Object.values(perf).map(p=>({...p,r:p.ok/p.n})).sort((a,b)=>a.r-b.r||b.n-a.n);
+ $('bars').innerHTML=rows.length?rows.map(p=>{const c=p.r>=.7?'var(--ok)':p.r>=.4?'var(--sky)':'var(--red)';return`<div class="brow"><span title="${esc(p.nom)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.nom)}</span><div class="btrack"><i style="width:${Math.max(3,p.r*100)}%;background:${c}"></i></div><span>${Math.round(p.r*100)} %</span></div>`}).join(''):'<p class="empty">Jouez une partie pour voir vos statistiques.</p>';
+}
+$('reset').onclick=async()=>{if(await ask('Effacer toutes les statistiques et records ?')){['hist','best','perf'].forEach(k=>store.set(k,k==='hist'?[]:{}));renderStats();toast('Statistiques effacées')}};
+
+$('unban').onclick=async()=>{if(!banned.size)return toast('Aucune photo retirée.');if(await ask(`Remettre les ${banned.size} photo(s) retirée(s) dans le quiz ?`)){banned=new Set();store.set('bannies',[]);renderList();toast('Photos rétablies')}};
+/* Démarrage */
+(async()=>{
+ try{const r=await fetch('avions.json',{cache:'no-cache'});base=await r.json()}catch{base=window.AVIONS||[]}
+ base=base.map(a=>({...a,id:String(a.id)}));
+ await DB.open();mine=await DB.all();rebuild();renderHome();
+ if(Object.keys(PH).length){remoteOK=await testRemote();$('netwarn').hidden=remoteOK;rebuild();renderHome()}
+})();
+}
+</script>
+</body>
+</html>
