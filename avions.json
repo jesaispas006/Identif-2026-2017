@@ -64,8 +64,9 @@
   "surnom": "Typhoon",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Aucun (delta à canards)",
-  "ailes": "Médiane"
+  "stab": "Aucun (delta)",
+  "ailes": "Médiane",
+  "canards": "Oui"
  },
  {
   "id": "f-5-tiger",
@@ -158,8 +159,9 @@
   "surnom": "Firebird",
   "moteurs": 1,
   "propulsion": "Turboréacteur",
-  "stab": "Aucun (delta à canards)",
-  "ailes": "Médiane"
+  "stab": "Aucun (delta)",
+  "ailes": "Médiane",
+  "canards": "Oui"
  },
  {
   "id": "j-20-fagin-firefang",
@@ -174,8 +176,9 @@
   "surnom": "Fagin",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Aucun (delta à canards)",
-  "ailes": "Médiane"
+  "stab": "Aucun (delta)",
+  "ailes": "Médiane",
+  "canards": "Oui"
  },
  {
   "id": "mig-23-27-flogger",
@@ -248,8 +251,9 @@
   "image": "",
   "moteurs": 2,
   "propulsion": "Turboréacteur",
-  "stab": "Aucun (delta à canards)",
-  "ailes": "Basse"
+  "stab": "Aucun (delta)",
+  "ailes": "Basse",
+  "canards": "Oui"
  },
  {
   "id": "short-330-360",
@@ -312,7 +316,8 @@
   "moteurs": 2,
   "propulsion": "Turboréacteur",
   "stab": "Médian",
-  "ailes": "Médiane"
+  "ailes": "Médiane",
+  "canards": "Certaines versions : Su-30MKI, Su-33"
  },
  {
   "id": "su-57-felon",
@@ -340,8 +345,9 @@
   "surnom": "Gripen",
   "moteurs": 1,
   "propulsion": "Turboréacteur",
-  "stab": "Aucun (delta à canards)",
-  "ailes": "Médiane"
+  "stab": "Aucun (delta)",
+  "ailes": "Médiane",
+  "canards": "Oui"
  },
  {
   "id": "tornado",

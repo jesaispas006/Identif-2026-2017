@@ -283,9 +283,12 @@ dialog .in{padding:18px 20px}
     <div><label class="f" for="f-ailes">Position des ailes</label><select id="f-ailes"><option value="">—</option><option>Haute</option><option>Médiane</option><option>Basse</option></select></div>
     <div><label class="f" for="f-role">Hélicoptère</label><select id="f-role"><option value="">—</option><option>Combat</option><option>Transport</option><option>Léger / reconnaissance</option></select></div>
    </div>
+   <label class="f" for="f-canards">Plans canards</label>
+   <input type="text" id="f-canards" list="canl" placeholder="Vide si aucun · ex. Oui, Certaines versions">
+   <datalist id="canl"><option value="Oui"><option value="Certaines versions"></datalist>
    <label class="f" for="f-stab">Position du stab</label>
    <input type="text" id="f-stab" list="stabs" placeholder="ex. Bas, Médian, Haut, En T, Aucun (delta)">
-   <datalist id="stabs"><option value="Bas"><option value="Médian"><option value="Haut"><option value="En T"><option value="Aucun (delta)"><option value="Aucun (delta à canards)"></datalist>
+   <datalist id="stabs"><option value="Bas"><option value="Médian"><option value="Haut"><option value="En T"><option value="Aucun (delta)"></datalist>
    <label class="f" for="f-alias">Autres noms acceptés <span class="mute">(séparés par des virgules)</span></label>
    <input type="text" id="f-alias" placeholder="ex. Rafale, Rafale M">
    <label class="f" for="f-infos">Infos / indices de reconnaissance</label>
@@ -512,7 +515,8 @@ function accepts(a,txt){
 const pl=(n,w)=>n>1?w.replace(/^(\S+)/,'$1s'):w;
 const carac=a=>[a.role?`Hélicoptère ${a.role==='Combat'?'de combat':a.role==='Transport'?'de transport':a.role.toLowerCase()}`:'',
  a.moteurs&&a.propulsion?`${a.moteurs} ${pl(a.moteurs,a.propulsion.toLowerCase())}`:'',
- a.ailes?`ailes ${a.ailes==='Haute'?'hautes':a.ailes==='Basse'?'basses':a.ailes==='Médiane'?'médianes':a.ailes.toLowerCase()}`:'',a.stab?(/^aucun/i.test(a.stab)?`pas de stab${a.stab.replace(/^aucun/i,'')}`:`stab ${a.stab.charAt(0).toLowerCase()+a.stab.slice(1)}`):''].filter(Boolean).join(' · ');
+ a.ailes?`ailes ${a.ailes==='Haute'?'hautes':a.ailes==='Basse'?'basses':a.ailes==='Médiane'?'médianes':a.ailes.toLowerCase()}`:'',a.canards?(a.canards==='Oui'?'plans canards':`plans canards (${a.canards.charAt(0).toLowerCase()+a.canards.slice(1)})`):'',
+ a.stab?(/^aucun/i.test(a.stab)?`pas de stab${a.stab.replace(/^aucun/i,'')}`:`stab ${a.stab.charAt(0).toLowerCase()+a.stab.slice(1)}`):''].filter(Boolean).join(' · ');
 function otanForms(a,dir){
  const v=dir==='code'?a.code:a.surnom;if(!v)return[];const out=new Set([norm(v)]);
  if(dir==='code'&&v.includes('/')){const [h,...t]=v.split('/');const pre=(h.match(/^(.*?)(\d+[A-Z]?)$/i)||[,h])[1];out.add(norm(h));t.forEach(x=>out.add(norm(/^\d/.test(x.trim())?pre+x:x)))}
@@ -625,14 +629,14 @@ $('form').onsubmit=async e=>{
  e.preventDefault();const nom=$('f-nom').value.trim();if(!nom)return;
  const a={id:editId||'u-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nom,constructeur:$('f-cons').value.trim(),categorie:$('f-cat').value.trim()||'Autre',pays:$('f-pays').value.trim(),annee:+$('f-an').value||null,
   code:$('f-code').value.trim(),surnom:$('f-surnom').value.trim(),alias:$('f-alias').value.split(',').map(s=>s.trim()).filter(Boolean),infos:$('f-infos').value.trim(),image:curImg,
-  moteurs:+$('f-mot').value||null,propulsion:$('f-prop').value,stab:$('f-stab').value.trim(),ailes:$('f-ailes').value,role:$('f-role').value};
+  moteurs:+$('f-mot').value||null,propulsion:$('f-prop').value,stab:$('f-stab').value.trim(),ailes:$('f-ailes').value,canards:$('f-canards').value.trim(),role:$('f-role').value};
  await DB.put(a);mine=await DB.all();rebuild();toast(editId?'Avion modifié':'Avion ajouté');resetForm();renderList();
 };
 $('list').onclick=async e=>{
  const ed=e.target.closest('[data-ed]'),del=e.target.closest('[data-del]');
  if(ed){const a=all.find(x=>x.id===ed.dataset.ed);if(!a)return;editId=a.id;curImg=a.image||'';
   $('f-nom').value=a.nom;$('f-cons').value=a.constructeur||'';$('f-cat').value=a.categorie||'';$('f-pays').value=a.pays||'';$('f-an').value=a.annee||'';$('f-alias').value=(a.alias||[]).join(', ');$('f-code').value=a.code||'';$('f-surnom').value=a.surnom||'';$('f-infos').value=a.infos||'';
-  $('f-mot').value=a.moteurs||'';$('f-prop').value=a.propulsion||'';$('f-stab').value=a.stab||'';$('f-ailes').value=a.ailes||'';$('f-role').value=a.role||'';
+  $('f-mot').value=a.moteurs||'';$('f-prop').value=a.propulsion||'';$('f-stab').value=a.stab||'';$('f-ailes').value=a.ailes||'';$('f-canards').value=a.canards||'';$('f-role').value=a.role||'';
   $('prev').innerHTML=curImg?`<img src="${curImg}" alt="Aperçu">`:'Aucune photo';$('formt').textContent='Modifier : '+a.nom;$('cancel').hidden=false;$('form').scrollIntoView({behavior:'smooth'})}
  if(del){const a=mine.find(x=>x.id===del.dataset.del);const b=a&&isBase(a.id);if(a&&await ask(b?`Remettre « ${a.nom} » comme dans la liste d'origine (photo et modifications effacées) ?`:`Supprimer « ${a.nom} » ?`)){await DB.del(a.id);mine=await DB.all();rebuild();renderList();toast(b?'Avion réinitialisé':'Avion supprimé')}}
 };
