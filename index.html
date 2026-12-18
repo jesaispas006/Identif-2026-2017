@@ -275,6 +275,13 @@ dialog .in{padding:18px 20px}
     <div><label class="f" for="f-code">Code OTAN</label><input type="text" id="f-code" placeholder="ex. MiG-29"></div>
     <div><label class="f" for="f-surnom">Nom</label><input type="text" id="f-surnom" placeholder="ex. Fulcrum"></div>
    </div>
+   <div class="row2">
+    <div><label class="f" for="f-mot">Moteurs</label><input type="number" id="f-mot" min="0" max="8" inputmode="numeric" placeholder="ex. 2"></div>
+    <div><label class="f" for="f-prop">Type de moteur</label><select id="f-prop"><option value="">—</option><option>Turboréacteur</option><option>Turbopropulseur</option><option>Moteur à pistons</option></select></div>
+   </div>
+   <label class="f" for="f-stab">Position du stab</label>
+   <input type="text" id="f-stab" list="stabs" placeholder="ex. Bas, Médian, Haut, En T, Aucun (delta)">
+   <datalist id="stabs"><option value="Bas"><option value="Médian"><option value="Haut"><option value="En T"><option value="Aucun (delta)"><option value="Aucun (delta à canards)"></datalist>
    <label class="f" for="f-alias">Autres noms acceptés <span class="mute">(séparés par des virgules)</span></label>
    <input type="text" id="f-alias" placeholder="ex. Rafale, Rafale M">
    <label class="f" for="f-infos">Infos / indices de reconnaissance</label>
@@ -399,8 +406,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 if(['qcm','saisie','chrono'].includes(settings.mode)){settings.rep=settings.mode==='saisie'?'saisie':'qcm';settings.mode='normal'}
 if(!['normal','infini','otan'].includes(settings.mode))settings.mode='normal';
 settings.rep=settings.rep==='saisie'?'saisie':'qcm';settings.excl=settings.excl||[];
-const MODES={qcm:'Normal · QCM',saisie:'Normal · Saisie libre',infini:'Infini · QCM','infini-saisie':'Infini · Saisie libre',otan:'Code OTAN'};
-const recKey=(m,typed)=>m==='otan'?'otan':m==='infini'?(typed?'infini-saisie':'infini'):(typed?'saisie':'qcm');
+const MODES={qcm:'Normal · QCM',saisie:'Normal · Saisie libre',infini:'Infini · QCM','infini-saisie':'Infini · Saisie libre',otan:'Code OTAN · QCM','otan-saisie':'Code OTAN · Saisie libre'};
+const recKey=(m,typed)=>m==='otan'?(typed?'otan-saisie':'otan'):m==='infini'?(typed?'infini-saisie':'infini'):(typed?'saisie':'qcm');
 const fmt=(k,v)=>k.startsWith('infini')?v+' d\'affilée':v+' %';
 const inCats=a=>(!settings.cats.length||settings.cats.includes(a.categorie||'Autre'))&&!settings.excl.includes(a.id);
 const pool=()=>all.filter(a=>inCats(a)&&(settings.mode==='otan'?(a.code&&a.surnom):(!settings.photo||hasPic(a))));
@@ -411,7 +418,7 @@ function renderHome(){
  document.querySelectorAll('#reps .chip').forEach(b=>b.classList.toggle('on',b.dataset.r===settings.rep));
  document.querySelectorAll('#nbs .chip').forEach(b=>b.classList.toggle('on',+b.dataset.n===settings.n));
  const otan=settings.mode==='otan';
- $('repw').hidden=otan;$('nbw').hidden=settings.mode==='infini';$('photow').hidden=otan;
+ $('nbw').hidden=settings.mode==='infini';$('photow').hidden=otan;
  const ex=settings.excl.filter(id=>all.some(a=>a.id===id)).length;
  $('advn').textContent=ex?` · ${ex} exclu${ex>1?'s':''}`:'';
  const p=pool().length,tot=all.filter(inCats).length;$('photo').checked=settings.photo;
@@ -456,7 +463,7 @@ $('advreset').onclick=()=>{settings.excl=[];renderHome();renderAdv()};
 const Q={on:false};
 function startQuiz(){
  const p=shuffle(pool());if(p.length<4)return;const m=settings.mode;
- Object.assign(Q,{on:true,mode:m,typed:m!=='otan'&&settings.rep==='saisie',list:m==='infini'||!settings.n?p:p.slice(0,settings.n),i:0,score:0,good:0,miss:[],answered:false,over:false,pool:p,names:m==='otan'?all.filter(a=>a.code&&a.surnom):all});
+ Object.assign(Q,{on:true,mode:m,typed:settings.rep==='saisie',list:m==='infini'||!settings.n?p:p.slice(0,settings.n),i:0,score:0,good:0,miss:[],answered:false,over:false,pool:p,names:m==='otan'?all.filter(a=>a.code&&a.surnom):all});
  Q.key=recKey(m,Q.typed);buildAcc();
  go('quiz');Q.on=true;show();
 }
@@ -473,14 +480,17 @@ function show(){
  $('qscore').textContent=Q.score+' pt'+(Q.score>1?'s':'');
  $('fb').className='fb';
  $('typed').hidden=!Q.typed;$('choices').hidden=Q.typed;
+ if(otan){
+  Q.dir=Math.random()<.5?'code':'nom';
+  $('qtext').innerHTML=Q.dir==='code'?`<small>Quel est le code OTAN du</small><b>${esc(a.surnom)}</b><small>${esc(a.categorie||'')}</small>`:`<small>Quel est le nom du</small><b>${esc(a.code)}</b><small>${esc(a.categorie||'')}</small>`;
+ }
+ $('answer').placeholder=otan?(Q.dir==='code'?'Code OTAN… (ex. MiG-29)':'Nom… (ex. Fulcrum)'):"Nom de l'appareil…";
  if(Q.typed){$('answer').value='';$('answer').disabled=false;setTimeout(()=>$('answer').focus(),50);return}
  const same=shuffle(Q.names.filter(x=>x.id!==a.id&&x.categorie===a.categorie));
  const other=shuffle(Q.names.filter(x=>x.id!==a.id&&x.categorie!==a.categorie));
  let cand=same.concat(other);
  if(otan){
-  Q.dir=Math.random()<.5?'code':'nom';
   const k=Q.dir==='code'?'code':'surnom',seen=new Set([norm(a[k])]);cand=cand.filter(x=>!seen.has(norm(x[k]))&&seen.add(norm(x[k])));
-  $('qtext').innerHTML=Q.dir==='code'?`<small>Quel est le code OTAN du</small><b>${esc(a.surnom)}</b><small>${esc(a.categorie||'')}</small>`:`<small>Quel est le nom du</small><b>${esc(a.code)}</b><small>${esc(a.categorie||'')}</small>`;
  }
  const lab=o=>otan?(Q.dir==='code'?o.code:o.surnom):o.nom;
  Q.opts=shuffle([a,...cand.slice(0,3)]);
@@ -493,10 +503,23 @@ function accepts(a,txt){
  const ok=ACC.get(a.id)||new Set();if(ok.has(t))return true;
  return [...ok].some(m=>m.length>5&&!/\d/.test(m)&&lev(m,t)<=(m.length>10?2:1));
 }
+/* Code OTAN en saisie libre : « Su-17/20/22 » accepte aussi Su-17, Su-20, Su-22 ; « Globemaster III » accepte Globemaster */
+/* Caractéristiques : moteurs et position du stab */
+const pl=(n,w)=>n>1?w.replace(/^(\S+)/,'$1s'):w;
+const carac=a=>[a.moteurs&&a.propulsion?`${a.moteurs} ${pl(a.moteurs,a.propulsion.toLowerCase())}`:'',a.stab?(/^aucun/i.test(a.stab)?`pas de stab${a.stab.replace(/^aucun/i,'')}`:`stab ${a.stab.charAt(0).toLowerCase()+a.stab.slice(1)}`):''].filter(Boolean).join(' · ');
+function otanForms(a,dir){
+ const v=dir==='code'?a.code:a.surnom;if(!v)return[];const out=new Set([norm(v)]);
+ if(dir==='code'&&v.includes('/')){const [h,...t]=v.split('/');const pre=(h.match(/^(.*?)(\d+[A-Z]?)$/i)||[,h])[1];out.add(norm(h));t.forEach(x=>out.add(norm(/^\d/.test(x.trim())?pre+x:x)))}
+ if(dir==='nom'){v.split(/\s+/).filter(w=>w.length>3&&!/^[IVX]+$/.test(w)).forEach(w=>out.add(norm(w)))}
+ return[...out].filter(Boolean)}
+function acceptsOtan(a,txt,dir){
+ const t=norm(txt);if(!t)return false;const ok=otanForms(a,dir);if(ok.includes(t))return true;
+ return ok.some(m=>m.length>5&&!/\d/.test(m)&&lev(m,t)<=(m.length>10?2:1));
+}
 function answer(ok,picked){
  if(Q.answered||!Q.on)return;Q.answered=true;const a=Q.cur;
  if(Q.mode!=='otan'){const st=store.get('perf',{});const s=st[a.id]||{n:0,ok:0,nom:a.nom};s.n++;if(ok)s.ok++;s.nom=a.nom;st[a.id]=s;store.set('perf',st)}
- if(ok){Q.good++;Q.score++}else Q.miss.push({a,picked,dir:Q.dir,photo:Q.photo});
+ if(ok){Q.good++;Q.score++}else Q.miss.push({a,picked,dir:Q.dir,photo:Q.photo,typed:Q.typed?$('answer').value.trim():''});
  if(Q.mode==='infini'&&!ok)Q.over=true;
  $('qscore').textContent=Q.score+' pt'+(Q.score>1?'s':'');
  if(Q.mode==='infini')$('qnum').textContent=`Série : ${Q.score}`;
@@ -504,14 +527,14 @@ function answer(ok,picked){
  else $('answer').disabled=true;
  const cr=Q.mode!=='otan'&&Q.photo?`<br><small class="credit">${credit(Q.photo)}</small>`:'';
  if(Q.mode==='infini'&&ok){
-  $('fbtxt').innerHTML=`<b>Bonne réponse&nbsp;!</b> ${esc(a.nom)}`+cr;$('fb').className='fb show ok';$('next').textContent='Suivant →';
+  $('fbtxt').innerHTML=`<b>Bonne réponse&nbsp;!</b> ${esc(a.nom)}`+(carac(a)?`<br><span class="mute">${esc(carac(a))}</span>`:'')+cr;$('fb').className='fb show ok';$('next').textContent='Suivant →';
   const i=Q.i;Q.auto=setTimeout(()=>{if(Q.on&&Q.answered&&Q.i===i){Q.i++;show()}},1800);return}
  const txt=Q.mode==='otan'?`<b>${esc(a.code)}</b> = <b>${esc(a.surnom)}</b>`:`<b>${esc(a.nom)}</b>`+(a.constructeur?` · ${esc(a.constructeur)}`:'');
- $('fbtxt').innerHTML=(ok?'<b>Bonne réponse&nbsp;!</b> ':Q.over?`<b>Fin de la série (${Q.score}).</b> C'était `:'<b>Raté.</b> C\'était ')+txt+(a.infos&&Q.mode!=='otan'?`<br><span class="mute">${esc(a.infos)}</span>`:'')+cr;
+ $('fbtxt').innerHTML=(ok?'<b>Bonne réponse&nbsp;!</b> ':Q.over?`<b>Fin de la série (${Q.score}).</b> C'était `:'<b>Raté.</b> C\'était ')+txt+(Q.mode!=='otan'&&carac(a)?`<br><span class="mute">${esc(carac(a))}</span>`:'')+(a.infos&&Q.mode!=='otan'?`<br><span class="mute">${esc(a.infos)}</span>`:'')+cr;
  $('fb').className='fb show '+(ok?'ok':'ko');$('next').hidden=false;$('next').textContent=Q.over||Q.i+1>=Q.list.length?'Voir le résultat':'Suivant →';$('next').focus();
 }
 $('choices').onclick=e=>{const b=e.target.closest('.choice');if(!b)return;const o=Q.opts[+b.dataset.k];answer(o.id===Q.cur.id,o)};
-$('typed').onsubmit=e=>{e.preventDefault();if(!Q.answered)answer(accepts(Q.cur,$('answer').value),null)};
+$('typed').onsubmit=e=>{e.preventDefault();if(!Q.answered)answer(Q.mode==='otan'?acceptsOtan(Q.cur,$('answer').value,Q.dir):accepts(Q.cur,$('answer').value),null)};
 $('skip').onclick=()=>answer(false,null);
 $('next').onclick=()=>{clearTimeout(Q.auto);Q.i++;if(Q.over||(Q.mode!=='infini'&&Q.i>=Q.list.length))finish();else show()};
 $('bad').onclick=()=>{const p=Q.photo;if(!Q.on||!p||p.own)return;
@@ -542,7 +565,7 @@ function finish(){
  $('rbest').textContent=rec?'Nouveau record !':`Record : ${fmt(k,best[k])}`;
  $('missh').hidden=!Q.miss.length;
  $('miss').innerHTML=Q.miss.map(x=>m==='otan'
-  ?`<div><p><b>${esc(x.a.code)}</b> = <b>${esc(x.a.surnom)}</b>${x.picked?`<br><span class="mute">Vous : ${esc(x.dir==='code'?x.picked.code:x.picked.surnom)}</span>`:''}</p></div>`
+  ?`<div><p><b>${esc(x.a.code)}</b> = <b>${esc(x.a.surnom)}</b>${x.picked?`<br><span class="mute">Vous : ${esc(x.dir==='code'?x.picked.code:x.picked.surnom)}</span>`:x.typed?`<br><span class="mute">Vous : ${esc(x.typed)}</span>`:''}</p></div>`
   :`<div><img src="${esc(x.photo?.u||cover(x.a))}" alt=""><p><b>${esc(x.a.nom)}</b>${x.picked?`<br><span class="mute">Vous : ${esc(x.picked.nom)}</span>`:''}</p></div>`).join('');
  go('result');
 }
@@ -554,7 +577,7 @@ function renderFiches(){
  $('fcats').innerHTML=['',...cats].map(c=>`<button class="chip ${c===fcat?'on':''}" data-c="${esc(c)}">${c?esc(c):'Toutes'}</button>`).join('');
  const q=norm($('search').value);
  const list=all.filter(a=>(!fcat||a.categorie===fcat)&&(!q||norm([a.nom,a.constructeur,a.pays,a.categorie,...(a.alias||[])].join(' ')).includes(q))).sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
- $('grid').innerHTML=list.length?list.map(a=>`<button class="fiche" data-id="${esc(a.id)}"><img src="${esc(cover(a))}" alt="" loading="lazy"><div><b>${esc(a.nom)}</b><small>${esc([a.constructeur,a.pays].filter(Boolean).join(' · '))}</small><br><span class="tag">${esc(a.categorie||'Autre')}</span>${a.demo?' <span class="tag">exemple</span>':''}</div></button>`).join(''):'<p class="empty">Aucun appareil trouvé.</p>';
+ $('grid').innerHTML=list.length?list.map(a=>`<button class="fiche" data-id="${esc(a.id)}"><img src="${esc(cover(a))}" alt="" loading="lazy"><div><b>${esc(a.nom)}</b><small>${esc([a.constructeur,a.pays,carac(a)].filter(Boolean).join(' · '))}</small><br><span class="tag">${esc(a.categorie||'Autre')}</span>${a.demo?' <span class="tag">exemple</span>':''}</div></button>`).join(''):'<p class="empty">Aucun appareil trouvé.</p>';
 }
 $('search').oninput=renderFiches;
 $('fcats').onclick=e=>{const b=e.target.closest('.chip');if(b){fcat=b.dataset.c;renderFiches()}};
@@ -563,7 +586,7 @@ function openFiche(a){
  if(!a)return;const p=store.get('perf',{})[a.id],ph1=photosOf(a)[0];
  $('dlg').innerHTML=`<img src="${esc(cover(a))}" alt="${esc(a.nom)}"><div class="in">${ph1?`<p class="credit" style="margin:0 0 8px">${credit(ph1)} · ${remote(a).length} photo${remote(a).length>1?'s':''} en ligne</p>`:''}<h2 style="font-size:32px">${esc(a.nom)}</h2>
  <p class="mute" style="margin:4px 0">${esc([a.constructeur,a.pays,a.annee&&('premier vol '+a.annee)].filter(Boolean).join(' · '))}</p>
- <span class="tag">${esc(a.categorie||'Autre')}</span>${a.code&&a.surnom?` <span class="tag">Code OTAN : ${esc(a.code)} · Nom : ${esc(a.surnom)}</span>`:''}${a.alias?.length?`<p style="font-size:15px">Aussi appelé : ${esc(a.alias.join(', '))}</p>`:''}
+ <span class="tag">${esc(a.categorie||'Autre')}</span>${a.code&&a.surnom?` <span class="tag">Code OTAN : ${esc(a.code)} · Nom : ${esc(a.surnom)}</span>`:''}${carac(a)?`<p style="font-size:17px;margin:10px 0 0"><b>${esc(carac(a))}</b></p>`:''}${a.alias?.length?`<p style="font-size:15px">Aussi appelé : ${esc(a.alias.join(', '))}</p>`:''}
  ${a.infos?`<p>${esc(a.infos)}</p>`:''}${p?`<p class="mute">Reconnu ${p.ok} fois sur ${p.n}.</p>`:''}
  <p style="text-align:right;margin-bottom:0"><button class="btn" id="dclose">Fermer</button></p></div>`;
  $('dlg').showModal();$('dclose').onclick=()=>$('dlg').close();
@@ -595,13 +618,15 @@ function shrink(file){return new Promise((res,rej)=>{const img=new Image();const
 $('form').onsubmit=async e=>{
  e.preventDefault();const nom=$('f-nom').value.trim();if(!nom)return;
  const a={id:editId||'u-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nom,constructeur:$('f-cons').value.trim(),categorie:$('f-cat').value.trim()||'Autre',pays:$('f-pays').value.trim(),annee:+$('f-an').value||null,
-  code:$('f-code').value.trim(),surnom:$('f-surnom').value.trim(),alias:$('f-alias').value.split(',').map(s=>s.trim()).filter(Boolean),infos:$('f-infos').value.trim(),image:curImg};
+  code:$('f-code').value.trim(),surnom:$('f-surnom').value.trim(),alias:$('f-alias').value.split(',').map(s=>s.trim()).filter(Boolean),infos:$('f-infos').value.trim(),image:curImg,
+  moteurs:+$('f-mot').value||null,propulsion:$('f-prop').value,stab:$('f-stab').value.trim()};
  await DB.put(a);mine=await DB.all();rebuild();toast(editId?'Avion modifié':'Avion ajouté');resetForm();renderList();
 };
 $('list').onclick=async e=>{
  const ed=e.target.closest('[data-ed]'),del=e.target.closest('[data-del]');
  if(ed){const a=all.find(x=>x.id===ed.dataset.ed);if(!a)return;editId=a.id;curImg=a.image||'';
   $('f-nom').value=a.nom;$('f-cons').value=a.constructeur||'';$('f-cat').value=a.categorie||'';$('f-pays').value=a.pays||'';$('f-an').value=a.annee||'';$('f-alias').value=(a.alias||[]).join(', ');$('f-code').value=a.code||'';$('f-surnom').value=a.surnom||'';$('f-infos').value=a.infos||'';
+  $('f-mot').value=a.moteurs||'';$('f-prop').value=a.propulsion||'';$('f-stab').value=a.stab||'';
   $('prev').innerHTML=curImg?`<img src="${curImg}" alt="Aperçu">`:'Aucune photo';$('formt').textContent='Modifier : '+a.nom;$('cancel').hidden=false;$('form').scrollIntoView({behavior:'smooth'})}
  if(del){const a=mine.find(x=>x.id===del.dataset.del);const b=a&&isBase(a.id);if(a&&await ask(b?`Remettre « ${a.nom} » comme dans la liste d'origine (photo et modifications effacées) ?`:`Supprimer « ${a.nom} » ?`)){await DB.del(a.id);mine=await DB.all();rebuild();renderList();toast(b?'Avion réinitialisé':'Avion supprimé')}}
 };
