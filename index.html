@@ -207,7 +207,7 @@ dialog .in{padding:18px 20px}
    <label class="sw" style="margin-top:10px" id="photow"><input type="checkbox" id="photo"> Seulement les appareils qui ont une photo</label>
    <p style="margin-top:14px"><button class="btn main" id="start">Décoller&nbsp;!</button></p>
    <p class="mute" id="pool" style="margin:0;font-size:14px"></p>
-   <p class="warn" id="netwarn" hidden>Les photos en ligne (Wikimedia Commons) ne peuvent pas s'afficher ici : ce lecteur bloque les images venant d'autres sites. Ouvrez l'appli depuis son dossier (fichier index.html) ou depuis son adresse web pour les voir.</p>
+   <p class="warn" id="netwarn" hidden>Les photos en ligne (Wikimedia Commons) ne se chargent pas : pas de connexion, ou ce lecteur bloque les images venant d'autres sites (c'est le cas dans Claude). Sur le site ou avec le fichier index.html, vérifie ta connexion puis <button type="button" class="btn small" id="retry">Réessayer</button></p>
   </div>
   <div class="board" aria-label="Tableau des départs">
    <b>Départs · Meilleurs scores</b>
@@ -376,8 +376,12 @@ const lastPic={};
 function pickPhoto(a){const ps=photosOf(a);if(!ps.length)return null;let p=ps[Math.random()*ps.length|0];
  if(ps.length>1&&p.u===lastPic[a.id])p=ps.find(x=>x.u!==p.u);lastPic[a.id]=p.u;return p}
 const credit=p=>p&&!p.own?`Photo : ${esc(p.a)} · ${p.lu?`<a href="${esc(p.lu)}" target="_blank" rel="noopener">${esc(p.l)}</a>`:esc(p.l)} · <a href="${esc(p.s)}" target="_blank" rel="noopener">source</a>`:(p?.own?'Photo : la vôtre':'');
-function testRemote(){return new Promise(res=>{const v=Object.values(PH).find(x=>x.photos?.length);if(!v)return res(true);
- const i=new Image(),t=setTimeout(()=>res(false),12000);i.onload=()=>{clearTimeout(t);res(true)};i.onerror=()=>{clearTimeout(t);res(false)};i.src=v.photos[0].u})}
+/* Vérifie que les photos en ligne passent : 4 photos au hasard (les deux serveurs Wikimedia), une seule suffit */
+function testRemote(){const all=Object.values(PH).flatMap(x=>x.photos||[]);if(!all.length)return Promise.resolve(true);
+ const pick=[all.find(p=>/\/\/thumb\./.test(p.u)),all.find(p=>/\/\/upload\./.test(p.u)),all[Math.random()*all.length|0],all[Math.random()*all.length|0]].filter(Boolean);
+ return new Promise(res=>{let left=pick.length,done=false;const t=setTimeout(()=>{if(!done){done=true;res(false)}},25000);
+  pick.forEach(p=>{const i=new Image();i.onload=()=>{if(!done){done=true;clearTimeout(t);res(true)}};i.onerror=()=>{if(--left===0&&!done){done=true;clearTimeout(t);res(false)}};i.src=p.u})})}
+async function checkRemote(){remoteOK=await testRemote();$('netwarn').hidden=remoteOK;rebuild();renderHome();if($('gestion')?.classList.contains('on'))renderList()}
 /* Réponses acceptées : noms de la liste + noms Wikidata, avec leurs variantes (F16, F-16, Fighting Falcon…) */
 let ACC=new Map(),PRIM=new Map();
 function buildAcc(){
@@ -697,7 +701,7 @@ try{navigator.storage?.persist?.()}catch{}
  try{const r=await fetch('avions.json',{cache:'no-cache'});base=await r.json()}catch{base=window.AVIONS||[]}
  base=base.map(a=>({...a,id:String(a.id)}));
  await DB.open();mine=await DB.all();rebuild();renderHome();
- if(Object.keys(PH).length){remoteOK=await testRemote();$('netwarn').hidden=remoteOK;rebuild();renderHome()}
+ if(Object.keys(PH).length){await checkRemote();$('retry').onclick=()=>{toast('Nouvel essai…');checkRemote()};addEventListener('online',checkRemote)}
 })();
 }
 </script>
