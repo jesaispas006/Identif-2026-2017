@@ -844,6 +844,10 @@ function setIco(id){try{localStorage.setItem('icone',id)}catch{}
  $('lman').href=id==='13'?'manifest.webmanifest':'icones/m-'+id+'.webmanifest';$('lico').href=$('lapp').href=id==='13'?'icones/ic-13-192.png':'icones/ic-'+id+'-192.png';
  renderIcos();toast('Icône « '+ICOS[+id-1]+' » choisie')}
 $('icos').onclick=e=>{const b=e.target.closest('.ic');if(b)setIco(b.dataset.ic)};
+/* Mise à jour automatique : si le site en ligne a une version plus récente que celle en mémoire, on recharge une fois */
+const APPV='v20261219-2330';
+(async()=>{try{if(location.protocol!=='https:')return;const r=await fetch(location.pathname+'?maj='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APPV='([^']+)'/);
+ if(m&&m[1]!==APPV&&sessionStorage.getItem('majv')!==m[1]){sessionStorage.setItem('majv',m[1]);location.reload()}}catch{}})();
 function ask(q){return new Promise(r=>{$('cq').textContent=q;const d=$('confirm');d.showModal();$('cyes').onclick=()=>{d.close();r(true)};$('cno').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}
 $('exp').onclick=()=>{
  if(!mine.length&&!banned.size)return toast('Rien à sauvegarder pour l\'instant.');
