@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz avions</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest" id="lman">
+<link rel="icon" href="icon-192.png" id="lico">
+<link rel="apple-touch-icon" href="icon-192.png" id="lapp">
+<script>{/* Icône choisie dans Paramètres (13 par défaut) */let n;try{n=localStorage.getItem('icone')}catch(e){}if(/^(0[1-9]|1\d|20)$/.test(n||'')&&n!=='13'){document.getElementById('lman').href='icones/m-'+n+'.webmanifest';document.getElementById('lico').href=document.getElementById('lapp').href='icones/ic-'+n+'-192.png'}}</script>
 <meta name="theme-color" content="#0b1016">
 <meta name="referrer" content="no-referrer">
 <meta name="claude:search" content="Application de quiz d'identification d'aéronefs (avions, avions de transport, hélicoptères, drones) : on voit la photo d'un appareil et on doit retrouver son nom, en partie normale ou en mode infini jusqu'à la première erreur, en QCM ou en saisie libre, ou en associant code OTAN et nom. On peut choisir précisément les appareils à étudier. Elle contient aussi des fiches pour réviser, un écran pour ajouter ses propres avions avec photos, et des statistiques de progression. Dix thèmes au choix dans les Paramètres (cockpit de nuit par défaut, aéroport, carte aéronautique, radar, meeting aérien, désert, furtif, arctique…). Quiz aviation, reconnaissance aérienne.">
@@ -211,6 +212,10 @@ dialog .in{padding:18px 20px}
 .skin .sp{display:flex;gap:6px}.skin .sp i{height:26px;flex:1;border-radius:min(var(--rd,12px),10px)}
 .skin .ok{float:right;font:700 13px var(--bf);color:var(--ok)}
 .skin:not([data-skin=cockpit],[data-skin=radar],[data-skin=furtif]){color-scheme:light}
+.icos{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px;margin-top:14px}
+.ic{border:0;background:none;padding:4px;border-radius:20px;display:grid;justify-items:center;gap:4px;font:600 12px var(--bf);color:var(--mute)}
+.ic img{width:54px;height:54px;border-radius:13px;display:block}
+.ic.on{outline:3px solid var(--ok);outline-offset:1px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -394,6 +399,12 @@ dialog .in{padding:18px 20px}
 <!-- STATS -->
 <section id="reglages">
  <h1 style="font-size:clamp(34px,6vw,48px);margin-bottom:12px">Paramètres</h1>
+ <div class="card" style="margin-bottom:16px">
+  <h2 style="font-size:28px">Icône de l'appli</h2>
+  <p class="mute" style="margin:6px 0 0">L'image de l'appli sur l'écran d'accueil, le bureau et l'onglet du navigateur. Dans l'onglet, elle change tout de suite. Pour l'appli déjà installée, voir la note sous les icônes.</p>
+  <div class="icos" id="icos"></div>
+  <p class="mute" style="font-size:14px;margin:12px 0 0" id="iconote">Sur ordinateur (Edge), l'appli installée prend la nouvelle icône d'elle-même, parfois après un redémarrage d'Edge ou une confirmation. Sur le téléphone, désinstalle l'appli de l'écran d'accueil (appui long → Supprimer), puis réinstalle-la depuis Chrome : ⋮ → Ajouter à l'écran d'accueil. Tes scores et photos restent.</p>
+ </div>
  <div class="card">
   <h2 style="font-size:28px">Thème</h2>
   <p class="mute" style="margin:6px 0 0">Change l'apparence de l'appli. Le fonctionnement, tes photos et tes scores ne changent pas. Le choix est retenu sur cet appareil.</p>
@@ -505,7 +516,7 @@ const go=id=>{
  if(Q.on&&id!=='quiz'){Q.on=false}
  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
  document.querySelectorAll('nav button,#gearb').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id==='quiz'||id==='result')&&b.dataset.go==='jouer'));
- ({jouer:renderHome,fiches:renderFiches,gestion:renderList,stats:renderStats,reglages:renderSkins}[id]||(()=>{}))();
+ ({jouer:renderHome,fiches:renderFiches,gestion:renderList,stats:renderStats,reglages:()=>{renderSkins();renderIcos()}}[id]||(()=>{}))();
  scrollTo(0,0);
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
@@ -824,6 +835,15 @@ function setSkin(id){const F=window.SKINF||{};if(!F[id])return;document.document
  const l=document.getElementById('skinfont');if(l)l.href='https://fonts.googleapis.com/css2?family='+F[id][0]+'&display=swap';
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=F[id][1];renderSkins();toast('Thème « '+(SKINS.find(x=>x[0]===id)||[,id])[1]+' » appliqué')}
 $('skins').onclick=e=>{const b=e.target.closest('.skin');if(b)setSkin(b.dataset.skin)};
+/* Paramètres : icône de l'appli */
+const ICOS=['Chasseur vert','Delta','Viseur HUD','Horizon artificiel','Radar','Mire','Cocarde','Brevet de pilote','Montée','Les 4 familles','Point d\'interrogation','Hélicoptère','Drone (désert)','Transport','Piste de nuit','Boussole','Patrouille','Coucher de soleil','Radar cyan','Aéroport'];
+const icoCur=()=>{let n;try{n=localStorage.getItem('icone')}catch{}return /^(0[1-9]|1\d|20)$/.test(n||'')?n:'13'};
+function renderIcos(){const cur=icoCur();
+ $('icos').innerHTML=ICOS.map((n,i)=>{const id=String(i+1).padStart(2,'0');return `<button type="button" class="ic${id===cur?' on':''}" data-ic="${id}" aria-pressed="${id===cur}" title="${esc(n)}"><img src="icones/ic-${id}-192.png" alt="" loading="lazy">${i+1}</button>`}).join('')}
+function setIco(id){try{localStorage.setItem('icone',id)}catch{}
+ $('lman').href=id==='13'?'manifest.webmanifest':'icones/m-'+id+'.webmanifest';$('lico').href=$('lapp').href=id==='13'?'icon-192.png':'icones/ic-'+id+'-192.png';
+ renderIcos();toast('Icône « '+ICOS[+id-1]+' » choisie')}
+$('icos').onclick=e=>{const b=e.target.closest('.ic');if(b)setIco(b.dataset.ic)};
 function ask(q){return new Promise(r=>{$('cq').textContent=q;const d=$('confirm');d.showModal();$('cyes').onclick=()=>{d.close();r(true)};$('cno').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}
 $('exp').onclick=()=>{
  if(!mine.length&&!banned.size)return toast('Rien à sauvegarder pour l\'instant.');
