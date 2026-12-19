@@ -197,7 +197,9 @@ dialog .in{padding:18px 20px}
 [data-skin] .chip{border-radius:min(var(--rd,999px),999px)}[data-skin=aeroport] .chip{border-radius:999px}
 [data-skin] .btn,[data-skin] .ico{border-radius:min(var(--rd,12px),12px)}
 .mode b,.fiche b,.gh b,.kpi b,.score,.prompt b,.logo,.board{font-weight:var(--tw,700)!important;letter-spacing:var(--ls,normal)}
-nav .gear{flex:none!important;padding:8px 10px!important;display:grid;place-items:center}nav .gear svg{width:22px;height:22px}
+#gearb{flex:none;width:44px;height:44px;border:0;border-radius:12px;display:grid;place-items:center;background:var(--nvb);color:var(--nv,inherit);opacity:.95}
+#gearb svg{width:24px;height:24px}#gearb.on{outline:2px solid currentColor;opacity:1}
+@media(max-width:760px){header .logo{flex:1}#gearb{order:2}header nav{order:3}}
 .skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px}
 .skin{border:2px solid var(--line);border-radius:14px!important;padding:0;overflow:hidden;text-align:left;display:block;width:100%}
 .skin.on{outline:3px solid var(--ok);outline-offset:2px}
@@ -223,8 +225,8 @@ nav .gear{flex:none!important;padding:8px 10px!important;display:grid;place-item
    <button data-go="fiches">Fiches</button>
    <button data-go="gestion">Mes avions</button>
    <button data-go="stats">Stats</button>
-   <button data-go="reglages" class="gear" aria-label="Paramètres" title="Paramètres"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
   </nav>
+  <button data-go="reglages" class="gear" id="gearb" aria-label="Paramètres" title="Paramètres"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
  </div>
 </header>
 
@@ -502,7 +504,7 @@ const catsOf=list=>[...new Set(list.map(a=>a.categorie||'Autre'))].sort((a,b)=>a
 const go=id=>{
  if(Q.on&&id!=='quiz'){Q.on=false}
  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id==='quiz'||id==='result')&&b.dataset.go==='jouer'));
+ document.querySelectorAll('nav button,#gearb').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id==='quiz'||id==='result')&&b.dataset.go==='jouer'));
  ({jouer:renderHome,fiches:renderFiches,gestion:renderList,stats:renderStats,reglages:renderSkins}[id]||(()=>{}))();
  scrollTo(0,0);
 };
