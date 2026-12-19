@@ -8,6 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#1766d6">
+<meta name="referrer" content="no-referrer">
 <meta name="claude:search" content="Application de quiz d'identification d'aéronefs (avions, avions de transport, hélicoptères, drones) : on voit la photo d'un appareil et on doit retrouver son nom, en partie normale ou en mode infini jusqu'à la première erreur, en QCM ou en saisie libre, ou en associant code OTAN et nom. On peut choisir précisément les appareils à étudier. Elle contient aussi des fiches pour réviser, un écran pour ajouter ses propres avions avec photos, et des statistiques de progression. Interface bleu ciel avec accents rouges, façon signalétique d'aéroport. Quiz aviation, reconnaissance aérienne.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -316,7 +317,17 @@ dialog .in{padding:18px 20px}
     <select id="nophoto" aria-label="Filtrer par nombre de photos" style="width:auto"><option value="">Tous</option><option value="20">Moins de 20 photos</option><option value="1">Sans photo</option></select>
     <span class="mute" id="count"></span>
    </div>
-   <p class="mute" style="font-size:14px;margin:8px 0">🔍 ouvre Google Images pour cet appareil. Enregistre les photos qui te plaisent, puis 📷 pour les ajouter d'un coup depuis ta galerie. Elles restent sur cet appareil et ne sont jamais publiées.</p>
+   <p class="mute" style="font-size:14px;margin:8px 0"><b>B</b> et 🔍 ouvrent Bing ou Google Images pour cet appareil (voir « Ajout rapide » ci-dessous). 📷 ajoute des photos depuis ta galerie. Tout reste sur cet appareil et n'est jamais publié.</p>
+   <div class="card" style="margin:10px 0">
+    <h3 style="font-size:22px">Ajout rapide depuis Google ou Bing</h3>
+    <ol class="mute" style="font-size:15px;margin:6px 0 10px;padding-left:20px">
+     <li>Une seule fois : fais glisser ce bouton dans ta barre de favoris (Ctrl+Maj+B pour l'afficher) → <a id="bm" class="btn small" style="cursor:grab" title="Fais-moi glisser dans la barre de favoris">📥 Envoyer au quiz</a> <button type="button" class="btn small" id="bmcopy">Copier le code</button></li>
+     <li>Touche <b>B</b> (Bing Images, recommandé : il récupère toutes les images chargées) ou 🔍 (Google Images) sur un appareil, puis fais défiler les résultats pour en charger beaucoup.</li>
+     <li>Clique sur le favori « 📥 Envoyer au quiz » : toutes les images s'affichent, décoche les mauvaises, puis « Envoyer au quiz ».</li>
+     <li>Le quiz s'ouvre, vérifie les liens et te demande de confirmer l'appareil.</li>
+    </ol>
+    <p class="mute" style="font-size:14px;margin:0 0 8px">Les photos restent des liens enregistrés sur cet appareil seulement : rien n'est publié. Si le quiz ne s'ouvre pas tout seul, la liste est copiée : <button type="button" class="btn small" id="paste">Coller des liens</button></p>
+   </div>
    <input type="file" id="quick" accept="image/*" multiple hidden>
    <div class="list" id="list"></div>
    <div class="card" style="margin-top:16px">
@@ -380,7 +391,7 @@ const PH=(()=>{const D=window.PHOTOS||{},it=D.items||{};if(D.format!==2)return i
  return it})();
 let banned=new Set(store.get('bannies',[]));const failed=new Set();let remoteOK=true;
 const remote=a=>remoteOK?(PH[a.id]?.photos||[]).filter(p=>!banned.has(p.u)&&!failed.has(p.u)):[];
-const photosOf=a=>[...imgsOf(a).map(u=>({u,own:1})),...remote(a)];
+const photosOf=a=>[...imgsOf(a).filter(u=>!failed.has(u)).map(u=>({u,own:1})),...remote(a)];
 const hasPic=a=>photosOf(a).length>0;
 const cover=a=>photosOf(a)[0]?.u||ph(a);
 /* Choix de la photo : on passe par toutes les photos d'un appareil avant d'en revoir une (mémorisé d'une partie
@@ -593,7 +604,7 @@ $('bad').onclick=async()=>{const p=Q.photo;if(!Q.on||!p)return;
  else{toast('Plus aucune photo pour cet appareil : question passée');const id=Q.cur.id;Q.pool=Q.pool.filter(x=>x.id!==id);
   if(Q.pool.length<1){finish();return}
   Q.list=Q.list.map((x,k)=>k>=Q.i&&x.id===id?tirage(Q.pool):x);show()}};
-$('qimg').onerror=()=>{const p=Q.photo;if(!Q.on||!p||p.own)return;failed.add(p.u);const n=pickPhoto(Q.cur);if(n&&n.u!==p.u){Q.photo=n;$('qimg').src=n.u}};
+$('qimg').onerror=()=>{const p=Q.photo;if(!Q.on||!p)return;failed.add(p.u);const n=pickPhoto(Q.cur);if(n&&n.u!==p.u){Q.photo=n;$('qimg').src=n.u}};
 $('quit').onclick=()=>{Q.on=false;go('jouer')};
 document.addEventListener('keydown',e=>{
  if(!$('quiz').classList.contains('on')||!Q.on)return;
@@ -655,7 +666,7 @@ function renderList(){
  const withP=all.filter(hasPic).length;
  $('count').textContent=`${all.length} appareils · ${withP} avec photo`+(banned.size?` · ${banned.size} photo${banned.size>1?'s':''} retirée${banned.size>1?'s':''}`:'');
  const row=a=>{const b=isBase(a.id),ov=b&&mine.some(m=>m.id===a.id);return`<div class="item"><img src="${esc(cover(a))}" alt="" loading="lazy"><div><b>${esc(a.nom)}</b><small>${esc(a.categorie||'')}${remote(a).length?` · ${remote(a).length} en ligne`:''}${imgsOf(a).length?` · <b>${imgsOf(a).length} à moi</b>`:''}${hasPic(a)?'':' · <span style="color:var(--red)">sans photo</span>'}</small></div>
-  <div class="acts"><a class="ico" href="${esc(gq(a))}" target="_blank" rel="noopener" aria-label="Chercher des photos de ${esc(a.nom)}" title="Chercher sur Google Images" style="text-decoration:none;font-size:20px">🔍</a><button class="ico" data-add="${esc(a.id)}" aria-label="Ajouter des photos à ${esc(a.nom)}" title="Ajouter des photos" style="font-size:20px">📷</button><button class="ico" data-ed="${esc(a.id)}" aria-label="Modifier ${esc(a.nom)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.2V21h3.8L17.8 10l-3.8-3.8zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8z"/></svg></button>${!b||ov?`<button class="ico" data-del="${esc(a.id)}" aria-label="${b?'Réinitialiser':'Supprimer'} ${esc(a.nom)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg></button>`:''}</div></div>`};
+  <div class="acts"><a class="ico" href="${esc(gq(a))}" target="_blank" rel="noopener" aria-label="Chercher des photos de ${esc(a.nom)}" title="Chercher sur Google Images" style="text-decoration:none;font-size:20px">🔍</a><a class="ico" href="${esc(gq(a).replace('https://www.google.com/search?tbm=isch&','https://www.bing.com/images/search?'))}" target="_blank" rel="noopener" aria-label="Chercher des photos de ${esc(a.nom)} sur Bing" title="Chercher sur Bing Images" style="text-decoration:none;font:700 17px system-ui;color:#0f6cbd">B</a><button class="ico" data-add="${esc(a.id)}" aria-label="Ajouter des photos à ${esc(a.nom)}" title="Ajouter des photos" style="font-size:20px">📷</button><button class="ico" data-ed="${esc(a.id)}" aria-label="Modifier ${esc(a.nom)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.2V21h3.8L17.8 10l-3.8-3.8zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8z"/></svg></button>${!b||ov?`<button class="ico" data-del="${esc(a.id)}" aria-label="${b?'Réinitialiser':'Supprimer'} ${esc(a.nom)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg></button>`:''}</div></div>`};
  $('list').innerHTML=list.length?list.map(row).join(''):'<p class="empty">Aucun appareil.</p>';
 }
 $('lsearch').oninput=renderList;$('nophoto').onchange=renderList;
@@ -693,6 +704,49 @@ $('list').onclick=async e=>{
   showPrev();$('formt').textContent='Modifier : '+a.nom;$('cancel').hidden=false;$('form').scrollIntoView({behavior:'smooth'})}
  if(del){const a=mine.find(x=>x.id===del.dataset.del);const b=a&&isBase(a.id);if(a&&await ask(b?`Remettre « ${a.nom} » comme dans la liste d'origine (photo et modifications effacées) ?`:`Supprimer « ${a.nom} » ?`)){await DB.del(a.id);mine=await DB.all();rebuild();renderList();toast(b?'Avion réinitialisé':'Avion supprimé')}}
 };
+/* Ajout rapide : liens d'images reçus du marque-page (Google / Bing) ou collés */
+const BM_SRC="(function () {\nvar APP = 'https://jesaispas006.github.io/Identif-2026-2017/';\nif (document.getElementById('qa-ov')) { document.getElementById('qa-ov').remove(); return; }\nvar q = new URLSearchParams(location.search).get('q') || document.title;\nvar seen = {}, list = [];\nfunction add(u, w, h) {\nif (!u || !/^https?:\\/\\//.test(u) || seen[u]) return;\nif (/gstatic\\.com|google\\.[a-z.]+\\/|bing\\.com\\/th|\\/favicon|\\.svg(\\?|$)|\\.gif(\\?|$)/i.test(u)) return;\nif (w && h && Math.max(w, h) < 400) return;\nseen[u] = 1; list.push(u);\n}\ndocument.querySelectorAll('a.iusc[m], a[m]').forEach(function (a) {\ntry { var m = JSON.parse(a.getAttribute('m')); add(m.murl); } catch (e) {}\n});\nif (/google\\./.test(location.hostname)) {\nvar src = document.documentElement.innerHTML, re = /\\[\"(https?:\\/\\/[^\"]+?)\",(\\d+),(\\d+)\\]/g, r;\nwhile ((r = re.exec(src))) {\nvar u = r[1];\ntry { u = JSON.parse('\"' + u + '\"'); } catch (e) {}\nadd(u, +r[3], +r[2]);\n}\n}\nif (!list.length) { alert(\"Aucune image trouv\u00e9e sur cette page. Lance une recherche dans Google Images ou Bing Images, fais d\u00e9filer les r\u00e9sultats, puis reclique.\"); return; }\nvar keep = list.map(function () { return true; });\nfunction el(t, css, txt) { var e = document.createElement(t); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; }\nvar ov = el('div', 'position:fixed;inset:0;z-index:2147483647;background:#0d1b2a;color:#fff;font:15px system-ui,sans-serif;display:flex;flex-direction:column');\nov.id = 'qa-ov';\nvar bar = el('div', 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#1766d6');\nvar info = el('b', 'flex:1;min-width:200px');\nvar btn = function (t, bg) { return el('button', 'border:0;border-radius:8px;padding:9px 14px;font:600 15px system-ui;cursor:pointer;background:' + bg + ';color:#fff', t); };\nvar bAll = btn('Tout cocher', '#0f4fa8'), bNone = btn('Tout d\u00e9cocher', '#0f4fa8'), bSend = btn('Envoyer au quiz', '#d62839'), bClose = btn('Fermer', '#333');\nbar.append(info, bAll, bNone, bSend, bClose);\nvar help = el('div', 'padding:6px 14px;background:#12263d;font-size:14px', 'Recherche : \u00ab ' + q + ' \u00bb. Touche une image pour la d\u00e9cocher (cockpit, maquette, autre appareil\u2026). Fais d\u00e9filer la page de r\u00e9sultats avant de cliquer pour en avoir plus.');\nvar grid = el('div', 'flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:12px');\nov.append(bar, help, grid);\nvar cells = list.map(function (u, i) {\nvar c = el('div', 'position:relative;aspect-ratio:4/3;background:#223;border-radius:6px;overflow:hidden;cursor:pointer;outline:3px solid #2ecc71');\nvar im = el('img', 'width:100%;height:100%;object-fit:cover');\nim.referrerPolicy = 'no-referrer'; im.loading = 'lazy'; im.src = u;\nim.onerror = function () { keep[i] = false; c.remove(); upd(); };\nvar tick = el('span', 'position:absolute;top:4px;right:6px;font:700 20px system-ui;text-shadow:0 0 4px #000', '\u2713');\nc.append(im, tick);\nc.onclick = function () { keep[i] = !keep[i]; paint(i); upd(); };\ngrid.append(c);\nreturn { c: c, t: tick };\n});\nfunction paint(i) { var k = keep[i]; cells[i].c.style.outline = k ? '3px solid #2ecc71' : '3px solid #d62839'; cells[i].c.style.opacity = k ? 1 : .35; cells[i].t.textContent = k ? '\u2713' : '\u2715'; }\nfunction chosen() { return list.filter(function (u, i) { return keep[i]; }); }\nfunction upd() { info.textContent = chosen().length + ' image(s) coch\u00e9e(s) sur ' + list.length; }\nbAll.onclick = function () { keep = keep.map(function (k, i) { return cells[i].c.isConnected; }); keep.forEach(function (k, i) { paint(i); }); upd(); };\nbNone.onclick = function () { keep = keep.map(function () { return false; }); keep.forEach(function (k, i) { paint(i); }); upd(); };\nbClose.onclick = function () { ov.remove(); };\nbSend.onclick = function () {\nvar urls = chosen(); if (!urls.length) { alert('Aucune image coch\u00e9e.'); return; }\nvar data = { type: 'qa-photos', q: q, urls: urls };\nvar txt = '#quiz-avions q=' + q + '\\n' + urls.join('\\n');\ntry { navigator.clipboard.writeText(txt); } catch (e) {}\nvar w = window.open(APP + '#recevoir', '_blank');\nvar ok = false;\nfunction on(e) {\nif (e.origin !== new URL(APP).origin || !e.data || e.data.type !== 'qa-pret') return;\nok = true; e.source.postMessage(data, e.origin);\nwindow.removeEventListener('message', on);\ninfo.textContent = urls.length + ' image(s) envoy\u00e9e(s) au quiz.';\n}\nwindow.addEventListener('message', on);\nsetTimeout(function () {\nif (!ok) info.textContent = \"Le quiz n'a pas r\u00e9pondu : la liste est copi\u00e9e. Dans le quiz, Mes avions \u2192 Coller des liens.\";\n}, 20000);\nif (!w) info.textContent = \"Fen\u00eatre bloqu\u00e9e : la liste est copi\u00e9e. Dans le quiz, Mes avions \u2192 Coller des liens.\";\n};\nupd();\ndocument.body.append(ov);\n})();";
+$('bm').href='javascript:'+encodeURIComponent(BM_SRC);
+$('bm').onclick=e=>{e.preventDefault();toast("Fais-le glisser dans ta barre de favoris, puis clique dessus sur une page Google Images ou Bing Images.")};
+$('bmcopy').onclick=async()=>{try{await navigator.clipboard.writeText('javascript:'+encodeURIComponent(BM_SRC));toast('Code copié : crée un favori et colle-le à la place de l\'adresse.')}catch{toast('Copie impossible')}};
+function guessAvion(q){const n=norm(q);if(!n)return null;
+ const exact=all.find(a=>norm(decodeURIComponent(gq(a).split('q=')[1]||''))===n);if(exact)return exact.id;
+ let best=null,bl=0;for(const a of all)for(const nm of [a.nom,...a.nom.split(' / '),a.code,a.surnom,...(a.alias||[])].filter(Boolean)){const k=norm(nm.replace(/\s*\(.*?\)/g,''));if(k.length>=3&&n.includes(k)&&k.length>bl){bl=k.length;best=a.id}}
+ return best}
+function checkUrl(u){return new Promise(res=>{const i=new Image();i.referrerPolicy='no-referrer';const t=setTimeout(()=>{i.src='';res(false)},15000);
+ i.onload=()=>{clearTimeout(t);res(Math.max(i.naturalWidth,i.naturalHeight)>=300)};i.onerror=()=>{clearTimeout(t);res(false)};i.src=u})}
+function openRecv(q,urls){
+ urls=[...new Set(urls.filter(u=>/^https?:\/\//.test(u)))];if(!urls.length)return toast('Aucun lien d\'image reçu.');
+ const g=guessAvion(q),opts=[...all].sort((a,b)=>a.nom.localeCompare(b.nom,'fr')).map(a=>`<option value="${esc(a.id)}"${a.id===g?' selected':''}>${esc(a.nom)}</option>`).join('');
+ $('dlg').innerHTML=`<div class="in"><h3 style="font-size:24px">Ajouter ${urls.length} photo(s)</h3>
+  ${q?`<p class="mute" style="font-size:14px">Recherche : « ${esc(q)} »</p>`:''}
+  <label>Appareil<select id="rv-av">${g?'':'<option value="">— choisis l\'appareil —</option>'}${opts}</select></label>
+  <p id="rv-st" class="mute" style="font-size:15px">Vérification des liens…</p>
+  <p style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" id="rv-no">Annuler</button><button class="btn blue" id="rv-ok" disabled>Ajouter</button></p></div>`;
+ $('dlg').showModal();let ok=[],stop=false;
+ $('rv-no').onclick=()=>{stop=true;$('dlg').close()};
+ (async()=>{let i=0,done=0;const work=async()=>{while(i<urls.length&&!stop){const u=urls[i++];if(await checkUrl(u))ok.push(u);done++;if($('rv-st'))$('rv-st').textContent=`Vérification des liens : ${done}/${urls.length} (${ok.length} valides)`}};
+  await Promise.all(Array.from({length:8},work));if(stop)return;
+  $('rv-st').textContent=`${ok.length} photo(s) valide(s) sur ${urls.length}`+(urls.length-ok.length?` (${urls.length-ok.length} écartée(s) : lien mort, image trop petite ou bloquée par le site).`:'.');
+  $('rv-ok').disabled=!ok.length})();
+ $('rv-ok').onclick=async()=>{const id=$('rv-av').value;if(!id)return toast('Choisis l\'appareil.');
+  const m=mine.find(x=>x.id===id)||{id},cur=all.find(x=>x.id===id)||{},before=imgsOf({...cur,...m});
+  const imgs=[...new Set([...before,...ok])];await DB.put({...m,image:'',images:imgs});mine=await DB.all();rebuild();
+  $('dlg').close();if($('gestion').classList.contains('on'))renderList();renderHome();toast(`${imgs.length-before.length} photo(s) ajoutée(s) à ${cur.nom||'cet appareil'}`)};
+}
+function parsePaste(t){const lines=String(t||'').split(/\s*\n\s*/);let q='';const urls=[];
+ for(const l of lines){const m=l.match(/^#quiz-avions q=(.*)$/);if(m){q=m[1];continue}if(/^https?:\/\/\S+$/.test(l))urls.push(l)}return{q,urls}}
+$('paste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch{}
+ const p=parsePaste(t);if(p.urls.length)return openRecv(p.q,p.urls);
+ $('dlg').innerHTML=`<div class="in"><h3 style="font-size:24px">Coller des liens</h3><p class="mute" style="font-size:14px">Colle ici la liste copiée par le favori (un lien d'image par ligne).</p>
+  <textarea id="pa-t" rows="8" style="width:100%"></textarea><p style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" id="pa-no">Annuler</button><button class="btn blue" id="pa-ok">Continuer</button></p></div>`;
+ $('dlg').showModal();$('pa-no').onclick=()=>$('dlg').close();$('pa-ok').onclick=()=>{const p=parsePaste($('pa-t').value);$('dlg').close();openRecv(p.q,p.urls)}};
+/* Réception depuis la fenêtre Google / Bing qui a ouvert le quiz */
+if(location.hash==='#recevoir'&&window.opener){let got=false;
+ addEventListener('message',e=>{if(got||!/^https:\/\/([a-z0-9-]+\.)*(google\.[a-z.]+|bing\.com)$/.test(e.origin)||e.data?.type!=='qa-photos')return;got=true;
+  history.replaceState(null,'',location.pathname);const go2=()=>{go('gestion');openRecv(String(e.data.q||''),Array.isArray(e.data.urls)?e.data.urls.map(String):[])};
+  const wait=()=>all.length?go2():setTimeout(wait,300);wait()});
+ let n=0;const ping=setInterval(()=>{if(got||++n>15){clearInterval(ping);return}try{window.opener.postMessage({type:'qa-pret'},'*')}catch{}},1000)}
 function ask(q){return new Promise(r=>{$('cq').textContent=q;const d=$('confirm');d.showModal();$('cyes').onclick=()=>{d.close();r(true)};$('cno').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}
 $('exp').onclick=()=>{
  if(!mine.length&&!banned.size)return toast('Rien à sauvegarder pour l\'instant.');
