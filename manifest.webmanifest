@@ -1,6 +1,6 @@
 {
- "name": "Identif Aéronef",
- "short_name": "Identif Aéronef",
+ "name": "Identif aéronef",
+ "short_name": "Identif aéronef",
  "description": "Quiz d'identification d'aéronefs",
  "start_url": "./",
  "scope": "./",
