@@ -7,11 +7,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#1766d6">
+<meta name="theme-color" content="#0b1016">
 <meta name="referrer" content="no-referrer">
-<meta name="claude:search" content="Application de quiz d'identification d'aéronefs (avions, avions de transport, hélicoptères, drones) : on voit la photo d'un appareil et on doit retrouver son nom, en partie normale ou en mode infini jusqu'à la première erreur, en QCM ou en saisie libre, ou en associant code OTAN et nom. On peut choisir précisément les appareils à étudier. Elle contient aussi des fiches pour réviser, un écran pour ajouter ses propres avions avec photos, et des statistiques de progression. Interface bleu ciel avec accents rouges, façon signalétique d'aéroport. Quiz aviation, reconnaissance aérienne.">
+<meta name="claude:search" content="Application de quiz d'identification d'aéronefs (avions, avions de transport, hélicoptères, drones) : on voit la photo d'un appareil et on doit retrouver son nom, en partie normale ou en mode infini jusqu'à la première erreur, en QCM ou en saisie libre, ou en associant code OTAN et nom. On peut choisir précisément les appareils à étudier. Elle contient aussi des fiches pour réviser, un écran pour ajouter ses propres avions avec photos, et des statistiques de progression. Interface sombre façon écrans de cockpit, accents vert et cyan, police B612. Quiz aviation, reconnaissance aérienne.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f7fb,#0b1322);--card:light-dark(#fff,#142036);--ink:light-dark(#0d1b2e,#e8eef7);--mute:light-dark(#5a6b82,#9aabc2);
@@ -164,6 +164,25 @@ dialog .in{padding:18px 20px}
  .brow{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3em}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Thème « Cockpit de nuit » */
+:root,:root[data-theme]{color-scheme:dark;--bg:#0b1016;--card:#141b23;--ink:#e6edf3;--mute:#8c99a7;--sky:#38c6f4;--sky2:#1c2733;--red:#ff5b4f;--ok:#3ddc84;--line:#26323e}
+body{font-family:B612,system-ui,sans-serif;font-size:15px}
+h1,h2,h3,.logo,.mode b,.fiche b,.gh b,.kpi b,.score,.prompt b{font-family:B612,system-ui,sans-serif!important;letter-spacing:-.01em}
+header{background:#0b1016;border-bottom:2px solid #3ddc84}
+.logo svg{color:#3ddc84}
+nav button.on{background:#1c2733;color:#3ddc84}
+.btn.main{background:#3ddc84;color:#062012}
+.btn.blue,.chip.on{background:#38c6f4;color:#04141c;border-color:#38c6f4}
+.mode.on{border-color:#3ddc84;box-shadow:inset 0 0 0 1px #3ddc84}
+.board,.prompt,.photo,.preview,.miss img,.fiche img,.item img,dialog img{background:#05080b}
+.board{color:#3ddc84;border:1px solid #26323e}.board .row{border-color:#1c2733}.board .row span:last-child{color:#38c6f4}
+.prompt b{color:#3ddc84}
+.photo{border:1px solid #26323e}
+.prog i{background:#3ddc84}
+header{color:#e6edf3}
+.choice kbd{font-family:B612,sans-serif}
+@media(max-width:760px){nav button{flex:1 1 auto;padding:8px 4px;font-size:14px}}
 </style>
 </head>
 <body>
