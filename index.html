@@ -462,7 +462,7 @@ function renderHome(){
  $('nbw').hidden=settings.mode==='infini';$('photow').hidden=otan;
  const ex=settings.excl.filter(id=>all.some(a=>a.id===id)).length;
  $('advn').textContent=ex?` · ${ex} exclu${ex>1?'s':''}`:'';
- const p=pool().length,tot=all.filter(inCats).length;$('photo').checked=settings.photo;
+ const p=pool().length,tot=all.filter(inCats).length;document.querySelector('#nbs [data-n="0"]').textContent=p+' questions';$('photo').checked=settings.photo;
  $('pool').textContent=otan?(p<4?`Il faut au moins 4 appareils avec un code et un nom : ${p} dans la sélection.`:`${p} appareils avec un code OTAN et un nom dans la sélection.`)
   :(p<4?`Il faut au moins 4 appareils pour jouer : ${p} dans la sélection. `:`${p} appareils dans la sélection. `)+(settings.photo&&p<tot?`${tot-p} n'ont pas encore de photo : ajoutez-les dans « Mes avions ».`:'');
  $('start').disabled=p<4;
@@ -502,15 +502,17 @@ $('advreset').onclick=()=>{settings.excl=[];renderHome();renderAdv()};
 
 /* Quiz */
 const Q={on:false};
+// Chaque question tire un appareil au hasard (1 chance sur N pour chacun, répétitions possibles), quel que soit son nombre de photos
+const tirage=p=>p[Math.random()*p.length|0];
 function startQuiz(){
  const p=shuffle(pool());if(p.length<4)return;const m=settings.mode;
- Object.assign(Q,{on:true,mode:m,typed:settings.rep==='saisie',list:m==='infini'||!settings.n?p:p.slice(0,settings.n),i:0,score:0,good:0,miss:[],answered:false,over:false,pool:p,names:m==='otan'?all.filter(a=>a.code&&a.surnom):all});
+ Object.assign(Q,{on:true,mode:m,typed:settings.rep==='saisie',list:Array.from({length:m==='infini'?1:(settings.n||p.length)},()=>tirage(p)),i:0,score:0,good:0,miss:[],answered:false,over:false,pool:p,names:m==='otan'?all.filter(a=>a.code&&a.surnom):all});
  Q.key=recKey(m,Q.typed);buildAcc();
  go('quiz');Q.on=true;show();
 }
 $('start').onclick=startQuiz;$('photo').onchange=e=>{settings.photo=e.target.checked;renderHome()};$('again').onclick=startQuiz;
 function show(){
- if(Q.mode==='infini'&&Q.i>=Q.list.length){Q.list=Q.list.concat(shuffle(Q.pool));}
+ if(Q.mode==='infini'&&Q.i>=Q.list.length){Q.list.push(tirage(Q.pool));}
  const a=Q.list[Q.i];Q.cur=a;Q.answered=false;const otan=Q.mode==='otan';
  $('qphoto').hidden=otan;$('qtext').hidden=!otan;
  clearTimeout(Q.auto);
@@ -588,8 +590,9 @@ $('bad').onclick=async()=>{const p=Q.photo;if(!Q.on||!p)return;
  if(Q.answered){$('bad').hidden=true;return}
  const n=pickPhoto(Q.cur);
  if(n){Q.photo=n;$('qimg').src=n.u;$('bad').hidden=false}
- else{toast('Plus aucune photo pour cet appareil : question passée');Q.pool=Q.pool.filter(x=>x.id!==Q.cur.id);Q.list.splice(Q.i,1);
-  if(Q.pool.length<1||(Q.mode!=='infini'&&Q.i>=Q.list.length))finish();else show()}};
+ else{toast('Plus aucune photo pour cet appareil : question passée');const id=Q.cur.id;Q.pool=Q.pool.filter(x=>x.id!==id);
+  if(Q.pool.length<1){finish();return}
+  Q.list=Q.list.map((x,k)=>k>=Q.i&&x.id===id?tirage(Q.pool):x);show()}};
 $('qimg').onerror=()=>{const p=Q.photo;if(!Q.on||!p||p.own)return;failed.add(p.u);const n=pickPhoto(Q.cur);if(n&&n.u!==p.u){Q.photo=n;$('qimg').src=n.u}};
 $('quit').onclick=()=>{Q.on=false;go('jouer')};
 document.addEventListener('keydown',e=>{
