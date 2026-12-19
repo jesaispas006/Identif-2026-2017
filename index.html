@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quiz avions</title>
+<title>Identif Aéronef</title>
 <link rel="manifest" href="manifest.webmanifest" id="lman">
 <link rel="icon" href="icones/ic-13-192.png" id="lico">
 <link rel="apple-touch-icon" href="icones/ic-13-192.png" id="lapp">
@@ -223,7 +223,7 @@ dialog .in{padding:18px 20px}
  <div class="bar">
   <div class="logo">
    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
-   Quiz avions
+   Identif Aéronef
   </div>
   <nav>
    <button data-go="jouer" class="on">Jouer</button>
@@ -830,7 +830,7 @@ let allFonts=false;
 function renderSkins(){
  if(!allFonts){allFonts=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+Object.values(window.SKINF||{}).map(f=>'family='+f[0]).join('&')+'&display=swap';document.head.appendChild(l)}
  const cur=document.documentElement.dataset.skin;
- $('skins').innerHTML=SKINS.map(([id,n,d])=>`<button type="button" class="skin${id===cur?' on':''}" data-skin="${id}" aria-pressed="${id===cur}"><span class="sh">${PLANE} Quiz avions</span><span class="sb" style="display:block">${id===cur?'<span class="ok">✓ Actif</span>':''}<span class="st" style="display:block">${esc(n)}</span><span class="sd" style="display:block">${esc(d)}</span><span class="sp"><i style="background:var(--mn)"></i><i style="background:var(--sky)"></i><i style="background:var(--dk)"></i><i style="background:var(--card);box-shadow:inset 0 0 0 1px var(--line)"></i></span></span></button>`).join('')}
+ $('skins').innerHTML=SKINS.map(([id,n,d])=>`<button type="button" class="skin${id===cur?' on':''}" data-skin="${id}" aria-pressed="${id===cur}"><span class="sh">${PLANE} Identif Aéronef</span><span class="sb" style="display:block">${id===cur?'<span class="ok">✓ Actif</span>':''}<span class="st" style="display:block">${esc(n)}</span><span class="sd" style="display:block">${esc(d)}</span><span class="sp"><i style="background:var(--mn)"></i><i style="background:var(--sky)"></i><i style="background:var(--dk)"></i><i style="background:var(--card);box-shadow:inset 0 0 0 1px var(--line)"></i></span></span></button>`).join('')}
 function setSkin(id){const F=window.SKINF||{};if(!F[id])return;document.documentElement.dataset.skin=id;try{localStorage.setItem('skin',id)}catch{}
  const l=document.getElementById('skinfont');if(l)l.href='https://fonts.googleapis.com/css2?family='+F[id][0]+'&display=swap';
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=F[id][1];renderSkins();toast('Thème « '+(SKINS.find(x=>x[0]===id)||[,id])[1]+' » appliqué')}

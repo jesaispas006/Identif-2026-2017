@@ -1,7 +1,7 @@
 {
  "id": "/Identif-2026-2017/",
- "name": "Quiz avions",
- "short_name": "Quiz avions",
+ "name": "Identif Aéronef",
+ "short_name": "Identif Aéronef",
  "description": "Quiz d'identification d'aéronefs",
  "start_url": "../",
  "scope": "../",
