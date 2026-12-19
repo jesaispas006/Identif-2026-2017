@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz avions</title>
 <link rel="manifest" href="manifest.webmanifest" id="lman">
-<link rel="icon" href="icon-192.png" id="lico">
-<link rel="apple-touch-icon" href="icon-192.png" id="lapp">
+<link rel="icon" href="icones/ic-13-192.png" id="lico">
+<link rel="apple-touch-icon" href="icones/ic-13-192.png" id="lapp">
 <script>{/* Icône choisie dans Paramètres (13 par défaut) */let n;try{n=localStorage.getItem('icone')}catch(e){}if(/^(0[1-9]|1\d|20)$/.test(n||'')&&n!=='13'){document.getElementById('lman').href='icones/m-'+n+'.webmanifest';document.getElementById('lico').href=document.getElementById('lapp').href='icones/ic-'+n+'-192.png'}}</script>
 <meta name="theme-color" content="#0b1016">
 <meta name="referrer" content="no-referrer">
@@ -841,7 +841,7 @@ const icoCur=()=>{let n;try{n=localStorage.getItem('icone')}catch{}return /^(0[1
 function renderIcos(){const cur=icoCur();
  $('icos').innerHTML=ICOS.map((n,i)=>{const id=String(i+1).padStart(2,'0');return `<button type="button" class="ic${id===cur?' on':''}" data-ic="${id}" aria-pressed="${id===cur}" title="${esc(n)}"><img src="icones/ic-${id}-192.png" alt="" loading="lazy">${i+1}</button>`}).join('')}
 function setIco(id){try{localStorage.setItem('icone',id)}catch{}
- $('lman').href=id==='13'?'manifest.webmanifest':'icones/m-'+id+'.webmanifest';$('lico').href=$('lapp').href=id==='13'?'icon-192.png':'icones/ic-'+id+'-192.png';
+ $('lman').href=id==='13'?'manifest.webmanifest':'icones/m-'+id+'.webmanifest';$('lico').href=$('lapp').href=id==='13'?'icones/ic-13-192.png':'icones/ic-'+id+'-192.png';
  renderIcos();toast('Icône « '+ICOS[+id-1]+' » choisie')}
 $('icos').onclick=e=>{const b=e.target.closest('.ic');if(b)setIco(b.dataset.ic)};
 function ask(q){return new Promise(r=>{$('cq').textContent=q;const d=$('confirm');d.showModal();$('cyes').onclick=()=>{d.close();r(true)};$('cno').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}
