@@ -361,6 +361,12 @@ dialog .in{padding:18px 20px}
     <div><label class="f" for="f-ailes">Position des ailes</label><select id="f-ailes"><option value="">—</option><option>Haute</option><option>Médiane</option><option>Basse</option></select></div>
     <div><label class="f" for="f-role">Hélicoptère</label><select id="f-role"><option value="">—</option><option>Combat</option><option>Transport</option><option>Léger / reconnaissance</option></select></div>
    </div>
+   <div class="row2">
+    <div><label class="f" for="f-train">Train (hélico)</label><input type="text" id="f-train" list="trains" placeholder="ex. Patins, Tricycle"></div>
+    <div><label class="f" for="f-anti">Anticouple (hélico)</label><select id="f-anti"><option value="">—</option><option>Rotor de queue</option><option>Fenestron</option><option>NOTAR</option><option>Rotors coaxiaux</option><option>Rotors en tandem</option></select></div>
+   </div>
+   <datalist id="trains"><option value="Patins"><option value="Tricycle"><option value="Tricycle inversé"><option value="Quatre roues"></datalist>
+   <label class="sw" style="margin-top:8px"><input type="checkbox" id="f-emph"> Stab en H (hélico)</label>
    <label class="f" for="f-canards">Plans canards</label>
    <input type="text" id="f-canards" list="canl" placeholder="Vide si aucun · ex. Oui, Certaines versions">
    <datalist id="canl"><option value="Oui"><option value="Certaines versions"></datalist>
@@ -650,6 +656,9 @@ const pl=(n,w)=>n>1?w.replace(/^(\S+)/,'$1s'):w;
 const carac=a=>[a.role?`Hélicoptère ${a.role==='Combat'?'de combat':a.role==='Transport'?'de transport':a.role.toLowerCase()}`:'',
  a.moteurs&&a.propulsion?`${a.moteurs} ${pl(a.moteurs,a.propulsion.toLowerCase())}`:'',
  a.ailes?`ailes ${a.ailes==='Haute'?'hautes':a.ailes==='Basse'?'basses':a.ailes==='Médiane'?'médianes':a.ailes.toLowerCase()}`:'',a.canards?(a.canards==='Oui'?'plans canards':`plans canards (${a.canards.charAt(0).toLowerCase()+a.canards.slice(1)})`):'',
+ a.train?(/^patins/i.test(a.train)?a.train.charAt(0).toLowerCase()+a.train.slice(1):a.train==='Tricycle'?'roues en tricycle (roue avant)':a.train==='Tricycle inversé'?'roues en tricycle inversé (roulette de queue)':a.train.toLowerCase()):'',
+ a.anticouple?(a.anticouple==='Rotor de queue'?'rotor de queue classique':a.anticouple.toLowerCase()):'',
+ a.empennage?'stab '+a.empennage.replace(/^En /,'en '):'',
  a.stab?(/^aucun/i.test(a.stab)?`pas de stab${a.stab.replace(/^aucun/i,'')}`:`stab ${a.stab.charAt(0).toLowerCase()+a.stab.slice(1)}`):''].filter(Boolean).join(' · ');
 function otanForms(a,dir){
  const v=dir==='code'?a.code:a.surnom;if(!v)return[];const out=new Set([norm(v)]);
@@ -803,7 +812,7 @@ $('form').onsubmit=async e=>{
  e.preventDefault();const nom=$('f-nom').value.trim();if(!nom)return;
  const a={id:editId||'u-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nom,constructeur:$('f-cons').value.trim(),categorie:$('f-cat').value.trim()||'Autre',pays:$('f-pays').value.trim(),annee:+$('f-an').value||null,
   code:$('f-code').value.trim(),surnom:$('f-surnom').value.trim(),alias:$('f-alias').value.split(',').map(s=>s.trim()).filter(Boolean),infos:$('f-infos').value.trim(),image:'',images:curImgs,
-  moteurs:+$('f-mot').value||null,propulsion:$('f-prop').value,stab:$('f-stab').value.trim(),ailes:$('f-ailes').value,canards:$('f-canards').value.trim(),role:$('f-role').value};
+  moteurs:+$('f-mot').value||null,propulsion:$('f-prop').value,stab:$('f-stab').value.trim(),ailes:$('f-ailes').value,canards:$('f-canards').value.trim(),role:$('f-role').value,train:$('f-train').value.trim(),anticouple:$('f-anti').value,empennage:$('f-emph').checked?'En H':''};
  await DB.put(a);mine=await DB.all();rebuild();toast(editId?'Avion modifié':'Avion ajouté');resetForm();renderList();
 };
 $('list').onclick=async e=>{
@@ -811,7 +820,7 @@ $('list').onclick=async e=>{
  if(ad){quickId=ad.dataset.add;$('quick').click();return}
  if(ed){const a=all.find(x=>x.id===ed.dataset.ed);if(!a)return;editId=a.id;curImgs=imgsOf(a);
   $('f-nom').value=a.nom;$('f-cons').value=a.constructeur||'';$('f-cat').value=a.categorie||'';$('f-pays').value=a.pays||'';$('f-an').value=a.annee||'';$('f-alias').value=(a.alias||[]).join(', ');$('f-code').value=a.code||'';$('f-surnom').value=a.surnom||'';$('f-infos').value=a.infos||'';
-  $('f-mot').value=a.moteurs||'';$('f-prop').value=a.propulsion||'';$('f-stab').value=a.stab||'';$('f-ailes').value=a.ailes||'';$('f-canards').value=a.canards||'';$('f-role').value=a.role||'';
+  $('f-mot').value=a.moteurs||'';$('f-prop').value=a.propulsion||'';$('f-stab').value=a.stab||'';$('f-ailes').value=a.ailes||'';$('f-canards').value=a.canards||'';$('f-role').value=a.role||'';$('f-train').value=a.train||'';$('f-anti').value=a.anticouple||'';$('f-emph').checked=a.empennage==='En H';
   showPrev();$('formt').textContent='Modifier : '+a.nom;$('cancel').hidden=false;$('form').scrollIntoView({behavior:'smooth'})}
  if(del){const a=mine.find(x=>x.id===del.dataset.del);const b=a&&isBase(a.id);if(a&&await ask(b?`Remettre « ${a.nom} » comme dans la liste d'origine (photo et modifications effacées) ?`:`Supprimer « ${a.nom} » ?`)){await DB.del(a.id);mine=await DB.all();rebuild();renderList();toast(b?'Avion réinitialisé':'Avion supprimé')}}
 };
@@ -907,7 +916,7 @@ function setIco(id){try{localStorage.setItem('icone',id)}catch{}
  renderIcos();toast('Icône « '+ICOS[+id-1]+' » choisie')}
 $('icos').onclick=e=>{const b=e.target.closest('.ic');if(b)setIco(b.dataset.ic)};
 /* Mise à jour automatique : si le site en ligne a une version plus récente que celle en mémoire, on recharge une fois */
-const APPV='v20261220-0600';
+const APPV='v20261220-0700';
 (async()=>{try{if(location.protocol!=='https:')return;const r=await fetch(location.pathname+'?maj='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APPV='([^']+)'/);
  if(m&&m[1]!==APPV&&sessionStorage.getItem('majv')!==m[1]){sessionStorage.setItem('majv',m[1]);location.reload()}}catch{}})();
 function ask(q){return new Promise(r=>{$('cq').textContent=q;const d=$('confirm');d.showModal();$('cyes').onclick=()=>{d.close();r(true)};$('cno').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}
