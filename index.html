@@ -216,6 +216,14 @@ dialog .in{padding:18px 20px}
 .ic{border:0;background:none;padding:4px;border-radius:20px;display:grid;justify-items:center;gap:4px;font:600 12px var(--bf);color:var(--mute)}
 .ic img{width:54px;height:54px;border-radius:13px;display:block}
 .ic.on{outline:3px solid var(--ok);outline-offset:1px;color:var(--ink)}
+.wide{max-width:min(1100px,calc(100% - 24px))!important}
+.rv-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:55vh;overflow:auto;padding:3px}
+.rv-t{position:relative;border:0;padding:0;border-radius:8px;overflow:hidden;aspect-ratio:4/3;background:var(--dk);outline:3px solid var(--red);opacity:.45}
+.rv-t.on{outline-color:var(--ok);opacity:1}
+.rv-t img{width:100%;height:100%;object-fit:cover;display:block}
+.rv-c{position:absolute;top:4px;right:6px;font:700 18px var(--bf);color:#fff;text-shadow:0 0 4px #000}
+.rv-l{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);color:#fff;font:600 11px/1.2 var(--bf);padding:3px 5px;text-align:left}
 </style>
 </head>
 <body>
@@ -376,8 +384,8 @@ dialog .in{padding:18px 20px}
     <ol class="mute" style="font-size:15px;margin:6px 0 10px;padding-left:20px">
      <li>Une seule fois : fais glisser ce bouton dans ta barre de favoris (Ctrl+Maj+B pour l'afficher) → <a id="bm" class="btn small" style="cursor:grab" title="Fais-moi glisser dans la barre de favoris">📥 Envoyer au quiz</a> <button type="button" class="btn small" id="bmcopy">Copier le code</button></li>
      <li>Touche <b>B</b> (Bing Images, recommandé : il récupère toutes les images chargées) ou 🔍 (Google Images) sur un appareil, puis fais défiler les résultats pour en charger beaucoup.</li>
-     <li>Clique sur le favori « 📥 Envoyer au quiz » : toutes les images s'affichent, décoche les mauvaises, puis « Envoyer au quiz ».</li>
-     <li>Le quiz s'ouvre, vérifie les liens et te demande de confirmer l'appareil.</li>
+     <li>Clique sur le favori « 📥 Envoyer au quiz », puis directement sur le bouton rouge « Envoyer au quiz » : pas besoin de décocher.</li>
+     <li>L'appli s'ouvre et <b>trie toute seule</b> : elle coche les photos qui ressemblent à l'appareil et décoche les autres (autre appareil, cockpit, personnes…). Corrige si besoin, puis « Ajouter ».</li>
     </ol>
     <p class="mute" style="font-size:14px;margin:0 0 8px">Les photos restent des liens enregistrés sur cet appareil seulement : rien n'est publié. Si le quiz ne s'ouvre pas tout seul, la liste est copiée : <button type="button" class="btn small" id="paste">Coller des liens</button></p>
    </div>
@@ -782,24 +790,62 @@ function guessAvion(q){const n=norm(q);if(!n)return null;
  return best}
 function checkUrl(u){return new Promise(res=>{const i=new Image();i.referrerPolicy='no-referrer';const t=setTimeout(()=>{i.src='';res(false)},15000);
  i.onload=()=>{clearTimeout(t);res(Math.max(i.naturalWidth,i.naturalHeight)>=300)};i.onerror=()=>{clearTimeout(t);res(false)};i.src=u})}
-function openRecv(q,urls){
+/* Réception : vérification des liens puis tri automatique (tri.js) ; l'utilisateur n'a plus qu'à corriger */
+let TRI=null;
+async function openRecv(q,urls){
  urls=[...new Set(urls.filter(u=>/^https?:\/\//.test(u)))];if(!urls.length)return toast('Aucun lien d\'image reçu.');
- const g=guessAvion(q),opts=[...all].sort((a,b)=>a.nom.localeCompare(b.nom,'fr')).map(a=>`<option value="${esc(a.id)}"${a.id===g?' selected':''}>${esc(a.nom)}</option>`).join('');
- $('dlg').innerHTML=`<div class="in"><h3 style="font-size:24px">Ajouter ${urls.length} photo(s)</h3>
-  ${q?`<p class="mute" style="font-size:14px">Recherche : « ${esc(q)} »</p>`:''}
-  <label>Appareil<select id="rv-av">${g?'':'<option value="">— choisis l\'appareil —</option>'}${opts}</select></label>
-  <p id="rv-st" class="mute" style="font-size:15px">Vérification des liens…</p>
-  <p style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" id="rv-no">Annuler</button><button class="btn blue" id="rv-ok" disabled>Ajouter</button></p></div>`;
- $('dlg').showModal();let ok=[],stop=false;
- $('rv-no').onclick=()=>{stop=true;$('dlg').close()};
- (async()=>{let i=0,done=0;const work=async()=>{while(i<urls.length&&!stop){const u=urls[i++];if(await checkUrl(u))ok.push(u);done++;if($('rv-st'))$('rv-st').textContent=`Vérification des liens : ${done}/${urls.length} (${ok.length} valides)`}};
-  await Promise.all(Array.from({length:8},work));if(stop)return;
-  $('rv-st').textContent=`${ok.length} photo(s) valide(s) sur ${urls.length}`+(urls.length-ok.length?` (${urls.length-ok.length} écartée(s) : lien mort, image trop petite ou bloquée par le site).`:'.');
-  $('rv-ok').disabled=!ok.length})();
+ const g0=guessAvion(q),opts=[...all].sort((a,b)=>a.nom.localeCompare(b.nom,'fr')).map(a=>`<option value="${esc(a.id)}"${a.id===g0?' selected':''}>${esc(a.nom)}</option>`).join('');
+ const it=urls.map(u=>({u,ok:null,on:true,s:null,like:null,v:null,touched:false}));let stop=false,triOK=false,busy=false;
+ $('dlg').classList.add('wide');
+ $('dlg').innerHTML=`<div class="in"><h3 style="font-size:24px">Ajouter des photos</h3>
+  ${q?`<p class="mute" style="font-size:14px;margin:2px 0 8px">Recherche : « ${esc(q)} »</p>`:''}
+  <label>Appareil<select id="rv-av">${g0?'':'<option value="">— choisis l\'appareil —</option>'}${opts}</select></label>
+  <p id="rv-st" class="mute" style="font-size:15px;margin:10px 0 6px">Vérification des liens…</p>
+  <div class="rv-bar"><button class="btn small" id="rv-re" disabled>Re-trier avec mes choix</button><button class="btn small" id="rv-all">Tout cocher</button><button class="btn small" id="rv-none">Tout décocher</button></div>
+  <div class="rv-grid" id="rv-g"></div>
+  <p style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px"><button class="btn" id="rv-no">Annuler</button><button class="btn blue" id="rv-ok" disabled>Ajouter</button></p></div>`;
+ $('dlg').showModal();
+ const close=()=>{stop=true;$('dlg').close();$('dlg').classList.remove('wide')};
+ $('rv-no').onclick=close;$('dlg').addEventListener('close',()=>{stop=true;$('dlg').classList.remove('wide')},{once:true});
+ const nomOf=id=>id==='_aucun'?'pas d\'appareil visible':(all.find(a=>a.id===id)?.nom||id);
+ const draw=()=>{const list=it.filter(x=>x.ok!==false);
+  const order=list.slice().sort((a,b)=>(b.s??-9)-(a.s??-9));
+  $('rv-g').innerHTML=order.map(x=>{const i=it.indexOf(x);const tip=x.s==null?'':x.on?'':x.like?nomOf(x.like):'';
+   return `<button type="button" class="rv-t${x.on?' on':''}" data-i="${i}" title="${esc(x.u)}"><img src="${esc(x.u)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="rv-c">${x.on?'✓':'✕'}</span>${tip?`<span class="rv-l">${x.like==='_aucun'?'':'ressemble à '}${esc(tip)}</span>`:''}</button>`}).join('');
+  const n=list.filter(x=>x.on&&x.ok).length;$('rv-ok').textContent=`Ajouter ${n} photo${n>1?'s':''}`;$('rv-ok').disabled=!n||busy};
+ $('rv-g').onclick=e=>{const b=e.target.closest('.rv-t');if(!b)return;const x=it[+b.dataset.i];x.on=!x.on;x.touched=true;draw();$('rv-re').disabled=!triOK||busy};
+ $('rv-all').onclick=()=>{it.forEach(x=>{x.on=true});draw()};$('rv-none').onclick=()=>{it.forEach(x=>{x.on=false});draw()};
+ const st=t=>{if($('rv-st'))$('rv-st').textContent=t};
+ // 1. liens
+ let i=0,done=0;const work=async()=>{while(i<it.length&&!stop){const x=it[i++];x.ok=await checkUrl(x.u);done++;if(!x.ok)x.on=false;if(done%6==0||done===it.length){st(`Vérification des liens : ${done}/${it.length}`);draw()}}};
+ await Promise.all(Array.from({length:8},work));if(stop)return;
+ const good=it.filter(x=>x.ok);draw();
+ // 2. tri automatique
+ busy=true;draw();
+ try{TRI=TRI||await import('./tri.js');
+  await TRI.init((l,t)=>st(`Chargement du modèle de tri : ${Math.round(l/1048576)} / ${Math.round(t/1048576)} Mo (une seule fois, ensuite il reste en mémoire)`));
+  let k=0;for(const x of good){if(stop)return;try{x.v=await TRI.embed(x.u)}catch{x.v=null}k++;if(k%3==0||k===good.length)st(`Analyse des photos : ${k}/${good.length}`)}
+  triOK=true}catch(e){console.warn(e);st(`Tri automatique indisponible (${good.length} photos valides) : vérifie-les toi-même.`)}
+ busy=false;
+ const rescore=async()=>{if(!triOK)return;const id=$('rv-av').value;if(!id){st('Choisis l\'appareil pour lancer le tri.');draw();return}
+  busy=true;$('rv-re').disabled=true;st('Tri en cours…');
+  const a=all.find(x=>x.id===id)||{},same=all.filter(x=>x.id!==id&&(x.categorie||'')===(a.categorie||'')).map(x=>x.id);
+  const own=[];for(const u of imgsOf(a).slice(0,15)){try{own.push(await TRI.embed(u))}catch{}}
+  const pos=own.concat(it.filter(x=>x.touched&&x.on&&x.v).map(x=>x.v)),neg=it.filter(x=>x.touched&&!x.on&&x.v).map(x=>x.v);
+  const g=TRI.groups(id,same,pos,neg);let hasPos=false;
+  for(const x of it){if(!x.v)continue;const r=TRI.score(x.v,g);x.s=r.s;x.like=r.like;hasPos=hasPos||r.hasPos;if(!x.touched)x.on=r.hasPos&&r.s>(pos.length>own.length?-0.02:0)}
+  busy=false;const n=it.filter(x=>x.on&&x.ok).length;
+  if(!it.some(x=>x.v)){st(`Tri impossible : aucune photo n'a pu être analysée (${good.length} valides). Vérifie-les toi-même.`);it.forEach(x=>{if(x.ok)x.on=true});$('rv-re').disabled=true;draw();return}
+  st(hasPos?`Tri fait : ${n} photo(s) cochée(s) sur ${good.length}, les plus ressemblantes en premier. Touche une photo pour corriger, puis « Re-trier avec mes choix » pour affiner.`
+   :`Je n'ai aucune photo de référence pour cet appareil : coche 2 ou 3 bonnes photos, puis « Re-trier avec mes choix ».`);
+  $('rv-re').disabled=false;draw()};
+ $('rv-re').onclick=rescore;$('rv-av').onchange=()=>{it.forEach(x=>{x.touched=false});rescore()};
+ await rescore();if(!triOK)draw();
  $('rv-ok').onclick=async()=>{const id=$('rv-av').value;if(!id)return toast('Choisis l\'appareil.');
+  const ok=it.filter(x=>x.on&&x.ok).map(x=>x.u);
   const m=mine.find(x=>x.id===id)||{id},cur=all.find(x=>x.id===id)||{},before=imgsOf({...cur,...m});
   const imgs=[...new Set([...before,...ok])];await DB.put({...m,image:'',images:imgs});mine=await DB.all();rebuild();
-  $('dlg').close();if($('gestion').classList.contains('on'))renderList();renderHome();toast(`${imgs.length-before.length} photo(s) ajoutée(s) à ${cur.nom||'cet appareil'}`)};
+  close();if($('gestion').classList.contains('on'))renderList();renderHome();toast(`${imgs.length-before.length} photo(s) ajoutée(s) à ${cur.nom||'cet appareil'}`)};
 }
 function parsePaste(t){const lines=String(t||'').split(/\s*\n\s*/);let q='';const urls=[];
  for(const l of lines){const m=l.match(/^#quiz-avions q=(.*)$/);if(m){q=m[1];continue}if(/^https?:\/\/\S+$/.test(l))urls.push(l)}return{q,urls}}
@@ -845,7 +891,7 @@ function setIco(id){try{localStorage.setItem('icone',id)}catch{}
  renderIcos();toast('Icône « '+ICOS[+id-1]+' » choisie')}
 $('icos').onclick=e=>{const b=e.target.closest('.ic');if(b)setIco(b.dataset.ic)};
 /* Mise à jour automatique : si le site en ligne a une version plus récente que celle en mémoire, on recharge une fois */
-const APPV='v20261219-2330';
+const APPV='v20261220-0130';
 (async()=>{try{if(location.protocol!=='https:')return;const r=await fetch(location.pathname+'?maj='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APPV='([^']+)'/);
  if(m&&m[1]!==APPV&&sessionStorage.getItem('majv')!==m[1]){sessionStorage.setItem('majv',m[1]);location.reload()}}catch{}})();
 function ask(q){return new Promise(r=>{$('cq').textContent=q;const d=$('confirm');d.showModal();$('cyes').onclick=()=>{d.close();r(true)};$('cno').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}
