@@ -830,14 +830,15 @@ async function openRecv(q,urls){
  const rescore=async()=>{if(!triOK)return;const id=$('rv-av').value;if(!id){st('Choisis l\'appareil pour lancer le tri.');draw();return}
   busy=true;$('rv-re').disabled=true;st('Tri en cours…');
   const a=all.find(x=>x.id===id)||{},same=all.filter(x=>x.id!==id&&(x.categorie||'')===(a.categorie||'')).map(x=>x.id);
-  const own=[];for(const u of imgsOf(a).slice(0,15)){try{own.push(await TRI.embed(u))}catch{}}
+  const mineU=imgsOf(a).slice(0,80),own=[];let k2=0;for(const u of mineU){try{own.push(await TRI.embed(u))}catch{}if(++k2%5==0)st(`Lecture de tes photos de ${a.nom} (références) : ${k2}/${mineU.length}`)}
+  const nb=TRI.baseCount(id),refTxt=`Références : ${own.length} photo${own.length>1?'s':''} à toi`+(nb?` + ${nb} photo${nb>1?'s':''} de base`:'')+'. ';
   const pos=own.concat(it.filter(x=>x.touched&&x.on&&x.v).map(x=>x.v)),neg=it.filter(x=>x.touched&&!x.on&&x.v).map(x=>x.v);
   const g=TRI.groups(id,same,pos,neg);let hasPos=false;
-  for(const x of it){if(!x.v)continue;const r=TRI.score(x.v,g);x.s=r.s;x.like=r.like;hasPos=hasPos||r.hasPos;if(!x.touched)x.on=r.hasPos&&r.s>(pos.length>own.length?-0.02:0)}
+  for(const x of it){if(!x.v)continue;const r=TRI.score(x.v,g);x.s=r.s;x.like=r.like;hasPos=hasPos||r.hasPos;if(!x.touched)x.on=r.hasPos&&r.s>(pos.length?-0.05:0)}
   busy=false;const n=it.filter(x=>x.on&&x.ok).length;
   if(!it.some(x=>x.v)){st(`Tri impossible : aucune photo n'a pu être analysée (${good.length} valides). Vérifie-les toi-même.`);it.forEach(x=>{if(x.ok)x.on=true});$('rv-re').disabled=true;draw();return}
-  st(hasPos?`Tri fait : ${n} photo(s) cochée(s) sur ${good.length}, les plus ressemblantes en premier. Touche une photo pour corriger, puis « Re-trier avec mes choix » pour affiner.`
-   :`Je n'ai aucune photo de référence pour cet appareil : coche 2 ou 3 bonnes photos, puis « Re-trier avec mes choix ».`);
+  st(hasPos?refTxt+`Tri fait : ${n} photo(s) cochée(s) sur ${good.length}, les plus ressemblantes en premier. Touche une photo pour corriger, puis « Re-trier avec mes choix » pour affiner.`
+   :`Je n'ai encore aucune photo de ${a.nom} pour comparer : coche 2 ou 3 bonnes photos, puis « Re-trier avec mes choix ».`);
   $('rv-re').disabled=false;draw()};
  $('rv-re').onclick=rescore;$('rv-av').onchange=()=>{it.forEach(x=>{x.touched=false});rescore()};
  await rescore();if(!triOK)draw();
@@ -891,7 +892,7 @@ function setIco(id){try{localStorage.setItem('icone',id)}catch{}
  renderIcos();toast('Icône « '+ICOS[+id-1]+' » choisie')}
 $('icos').onclick=e=>{const b=e.target.closest('.ic');if(b)setIco(b.dataset.ic)};
 /* Mise à jour automatique : si le site en ligne a une version plus récente que celle en mémoire, on recharge une fois */
-const APPV='v20261220-0130';
+const APPV='v20261220-0200';
 (async()=>{try{if(location.protocol!=='https:')return;const r=await fetch(location.pathname+'?maj='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APPV='([^']+)'/);
  if(m&&m[1]!==APPV&&sessionStorage.getItem('majv')!==m[1]){sessionStorage.setItem('majv',m[1]);location.reload()}}catch{}})();
 function ask(q){return new Promise(r=>{$('cq').textContent=q;const d=$('confirm');d.showModal();$('cyes').onclick=()=>{d.close();r(true)};$('cno').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}

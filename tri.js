@@ -49,20 +49,32 @@ export async function init(onProgress) {
 export const readable = u => /^data:|^blob:|^https:\/\/upload\.wikimedia\.org\//.test(u) ? u
   : 'https://wsrv.nl/?url=' + encodeURIComponent(u.replace(/^https?:\/\//, '')) + '&w=320&h=320&fit=inside&output=jpg&q=80';
 
+/* Empreintes gardées en mémoire (et dans le navigateur, pour ne pas recalculer tes photos à chaque fois) */
 const cache = new Map();
+const keyOf = u => u.startsWith('data:') ? 'd' + u.length + ':' + hashStr(u) : u;
+function hashStr(t) { let h = 2166136261; for (let i = 0; i < t.length; i += 7) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); }
+let dbp = null;
+const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('identif-tri', 1); q.onupgradeneeded = () => q.result.createObjectStore('emb'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch { r(null); } }));
+async function idbGet(k) { const d = await db(); if (!d) return null; return new Promise(r => { try { const q = d.transaction('emb').objectStore('emb').get(MODEL + '|' + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); } catch { r(null); } }); }
+async function idbPut(k, v) { const d = await db(); if (!d) return; try { d.transaction('emb', 'readwrite').objectStore('emb').put(v, MODEL + '|' + k); } catch { } }
 export async function embed(u) {
-  if (cache.has(u)) return cache.get(u);
+  const k = keyOf(u);
+  if (cache.has(k)) return cache.get(k);
   const p = (async () => {
+    const saved = await idbGet(k); if (saved) return new Float32Array(saved);
     const im = await T.RawImage.fromURL(readable(u));
     const out = await model(await proc(im));
     const h = out.last_hidden_state, d = h.dims[2], v = new Float32Array(d);
     let n = 0; for (let j = 0; j < d; j++) { v[j] = h.data[j]; n += v[j] * v[j]; }
     n = Math.sqrt(n); for (let j = 0; j < d; j++) v[j] /= n;
+    idbPut(k, v.buffer.slice(0));
     return v;
   })();
-  cache.set(u, p);
-  try { return await p; } catch (e) { cache.delete(u); throw e; }
+  cache.set(k, p);
+  try { return await p; } catch (e) { cache.delete(k); throw e; }
 }
+/* Nombre de photos de base (déjà dans l'appli) pour un appareil */
+export const baseCount = id => refs ? refs.ids.filter(x => x === id).length : 0;
 
 const dot = (a, data, row, d) => { let s = 0; const o = row * d; for (let j = 0; j < d; j++) s += a[j] * data[o + j]; return s; };
 const dotv = (a, b) => { let s = 0; for (let j = 0; j < a.length; j++) s += a[j] * b[j]; return s; };
