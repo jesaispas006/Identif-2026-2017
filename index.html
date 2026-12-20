@@ -807,11 +807,12 @@ async function openRecv(q,urls){
  $('dlg').showModal();
  const close=()=>{stop=true;$('dlg').close();$('dlg').classList.remove('wide')};
  $('rv-no').onclick=close;$('dlg').addEventListener('close',()=>{stop=true;$('dlg').classList.remove('wide')},{once:true});
- const nomOf=id=>id==='_aucun'?'pas d\'appareil visible':(all.find(a=>a.id===id)?.nom||id);
+ const CATN={'Avions':'avion','Avions de transport':'avion de transport','Hélicoptères':'hélicoptère','Drones':'drone'};
+ const nomOf=id=>id==='_aucun'?'pas d\'appareil visible':id==='_refus'?'comme une photo que tu as refusée':(a=>a?'ressemble à : '+a.nom+' ('+(CATN[a.categorie]||'autre')+')':id)(all.find(a=>a.id===id));
  const draw=()=>{const list=it.filter(x=>x.ok!==false);
   const order=list.slice().sort((a,b)=>(b.s??-9)-(a.s??-9));
   $('rv-g').innerHTML=order.map(x=>{const i=it.indexOf(x);const tip=x.s==null?'':x.on?'':x.like?nomOf(x.like):'';
-   return `<button type="button" class="rv-t${x.on?' on':''}" data-i="${i}" title="${esc(x.u)}"><img src="${esc(x.u)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="rv-c">${x.on?'✓':'✕'}</span>${tip?`<span class="rv-l">${x.like==='_aucun'?'':'ressemble à '}${esc(tip)}</span>`:''}</button>`}).join('');
+   return `<button type="button" class="rv-t${x.on?' on':''}" data-i="${i}" title="${esc(x.u)}"><img src="${esc(x.u)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="rv-c">${x.on?'✓':'✕'}</span>${tip?`<span class="rv-l">${esc(tip)}</span>`:''}</button>`}).join('');
   const n=list.filter(x=>x.on&&x.ok).length;$('rv-ok').textContent=`Ajouter ${n} photo${n>1?'s':''}`;$('rv-ok').disabled=!n||busy};
  $('rv-g').onclick=e=>{const b=e.target.closest('.rv-t');if(!b)return;const x=it[+b.dataset.i];x.on=!x.on;x.touched=true;draw();$('rv-re').disabled=!triOK||busy};
  $('rv-all').onclick=()=>{it.forEach(x=>{x.on=true});draw()};$('rv-none').onclick=()=>{it.forEach(x=>{x.on=false});draw()};
@@ -829,16 +830,15 @@ async function openRecv(q,urls){
  busy=false;
  const rescore=async()=>{if(!triOK)return;const id=$('rv-av').value;if(!id){st('Choisis l\'appareil pour lancer le tri.');draw();return}
   busy=true;$('rv-re').disabled=true;st('Tri en cours…');
-  const a=all.find(x=>x.id===id)||{},same=all.filter(x=>x.id!==id&&(x.categorie||'')===(a.categorie||'')).map(x=>x.id);
+  const a=all.find(x=>x.id===id)||{},catOf=i=>(all.find(x=>x.id===i)||{}).categorie||'';
   const mineU=imgsOf(a).slice(0,80),own=[];let k2=0;for(const u of mineU){try{own.push(await TRI.embed(u))}catch{}if(++k2%5==0)st(`Lecture de tes photos de ${a.nom} (références) : ${k2}/${mineU.length}`)}
   const nb=TRI.baseCount(id),refTxt=`Références : ${own.length} photo${own.length>1?'s':''} à toi`+(nb?` + ${nb} photo${nb>1?'s':''} de base`:'')+'. ';
-  const pos=own.concat(it.filter(x=>x.touched&&x.on&&x.v).map(x=>x.v)),neg=it.filter(x=>x.touched&&!x.on&&x.v).map(x=>x.v);
-  const g=TRI.groups(id,same,pos,neg);let hasPos=false;
-  for(const x of it){if(!x.v)continue;const r=TRI.score(x.v,g);x.s=r.s;x.like=r.like;hasPos=hasPos||r.hasPos;if(!x.touched)x.on=r.hasPos&&r.s>(pos.length?-0.05:0)}
+  const upos=it.filter(x=>x.touched&&x.on&&x.v).map(x=>x.v),neg=it.filter(x=>x.touched&&!x.on&&x.v).map(x=>x.v);
+  const g=TRI.groups(id,catOf,own,upos,neg);let hasPos=false;
+  for(const x of it){if(!x.v)continue;const r=TRI.score(x.v,g);x.s=r.s;x.like=r.keep?null:r.like;hasPos=hasPos||r.hasPos;if(!x.touched)x.on=r.keep}
   busy=false;const n=it.filter(x=>x.on&&x.ok).length;
   if(!it.some(x=>x.v)){st(`Tri impossible : aucune photo n'a pu être analysée (${good.length} valides). Vérifie-les toi-même.`);it.forEach(x=>{if(x.ok)x.on=true});$('rv-re').disabled=true;draw();return}
-  st(hasPos?refTxt+`Tri fait : ${n} photo(s) cochée(s) sur ${good.length}, les plus ressemblantes en premier. Touche une photo pour corriger, puis « Re-trier avec mes choix » pour affiner.`
-   :`Je n'ai encore aucune photo de ${a.nom} pour comparer : coche 2 ou 3 bonnes photos, puis « Re-trier avec mes choix ».`);
+  st(refTxt+`J'ai retiré ${good.length-n} photo(s) qui ressemblent à un autre type d'appareil ou sans appareil. Il en reste ${n} cochée(s), les plus ressemblantes en premier.`+(own.length<10?` Les autres ${CATN[a.categorie]||'appareil'}s se ressemblent trop pour que je les écarte : vérifie celles du bas. Dès que tu auras 10 photos à toi de ${a.nom}, j'écarterai aussi les sosies.`:'')+` Touche une photo pour corriger.`);
   $('rv-re').disabled=false;draw()};
  $('rv-re').onclick=rescore;$('rv-av').onchange=()=>{it.forEach(x=>{x.touched=false});rescore()};
  await rescore();if(!triOK)draw();
@@ -892,7 +892,7 @@ function setIco(id){try{localStorage.setItem('icone',id)}catch{}
  renderIcos();toast('Icône « '+ICOS[+id-1]+' » choisie')}
 $('icos').onclick=e=>{const b=e.target.closest('.ic');if(b)setIco(b.dataset.ic)};
 /* Mise à jour automatique : si le site en ligne a une version plus récente que celle en mémoire, on recharge une fois */
-const APPV='v20261220-0200';
+const APPV='v20261220-0300';
 (async()=>{try{if(location.protocol!=='https:')return;const r=await fetch(location.pathname+'?maj='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APPV='([^']+)'/);
  if(m&&m[1]!==APPV&&sessionStorage.getItem('majv')!==m[1]){sessionStorage.setItem('majv',m[1]);location.reload()}}catch{}})();
 function ask(q){return new Promise(r=>{$('cq').textContent=q;const d=$('confirm');d.showModal();$('cyes').onclick=()=>{d.close();r(true)};$('cno').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}

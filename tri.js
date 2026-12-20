@@ -82,32 +82,30 @@ const top2 = arr => { if (!arr.length) return NaN; arr.sort((a, b) => b - a); re
 
 /* Prépare les groupes de références pour un appareil donné.
    same : ids des appareils de la même catégorie ; extraPos / extraNeg : empreintes ajoutées (photos perso, choix de l'utilisateur) */
-export function groups(id, same, extraPos = [], extraNeg = []) {
-  const R = refs, d = R.dim, rows = { pos: [], neg: [], aucun: [] };
-  R.ids.forEach((x, i) => {
-    if (x === id) rows.pos.push(i);
-    else if (x === '_aucun') rows.aucun.push(i);
-    else if (same.includes(x)) rows.neg.push(i);
-  });
-  /* Si l'utilisateur confirme une photo quasi identique aux références d'un autre appareil,
-     cet appareil ne sert plus de contre-exemple (c'est l'utilisateur qui a raison) */
-  if (extraPos.length) {
-    const drop = new Set();
-    for (const e of extraPos) for (const r of rows.neg) if (dot(e, R.data, r, d) > 0.9) drop.add(R.ids[r]);
-    if (drop.size) rows.neg = rows.neg.filter(r => !drop.has(R.ids[r]));
-  }
-  return { R, rows, extraPos, extraNeg };
+/* Tri v2 : on refuse seulement ce qui ressemble nettement à AUTRE CHOSE
+   (un appareil d'une autre catégorie, ou une photo sans appareil). À l'intérieur de la catégorie,
+   on ne fait que classer, sauf si l'utilisateur a au moins 10 photos à lui de l'appareil. */
+const top3 = arr => { if (!arr.length) return -9; arr.sort((a, b) => b - a); const k = Math.min(3, arr.length); let t = 0; for (let i = 0; i < k; i++) t += arr[i]; return t / k; };
+export function groups(id, catOf, ownPos = [], userPos = [], userNeg = []) {
+  const R = refs, byId = new Map();
+  R.ids.forEach((x, i) => { if (!byId.has(x)) byId.set(x, []); byId.get(x).push(i); });
+  return { R, id, cat: catOf(id), catOf, byId, ownN: ownPos.length, pos: ownPos.concat(userPos), userNeg };
 }
-
-/* Score d'une empreinte : ressemblance à l'appareil visé moins ressemblance au reste.
-   Sans aucune référence de l'appareil, on classe seulement par « est-ce un aéronef » (rien n'est coché d'office). */
 export function score(v, g) {
-  const { R, rows, extraPos, extraNeg } = g, d = R.dim;
-  const pos = rows.pos.map(r => dot(v, R.data, r, d)).concat(extraPos.map(e => dotv(v, e)));
-  let best = -1, bestId = null;
-  const sim = r => { const s = dot(v, R.data, r, d); if (s > best) { best = s; bestId = R.ids[r]; } return s; };
-  const neg = rows.neg.map(sim), auc = rows.aucun.map(sim), xn = extraNeg.map(e => dotv(v, e));
-  const pa = top2(pos);
-  if (isNaN(pa)) return { s: top2(neg.slice()) - top2(auc.slice()), hasPos: false, like: bestId };
-  return { s: pa - top2(neg.concat(auc, xn)), hasPos: true, like: bestId };
+  const { R, id, cat, catOf, byId, ownN, pos, userNeg } = g, d = R.dim;
+  const tgt = top3((byId.get(id) || []).map(r => dot(v, R.data, r, d)).concat(pos.map(e => dotv(v, e))));
+  let sameBest = -9, sameId = null, otherBest = -9, otherId = null;
+  for (const [x, rows] of byId) {
+    if (x === id) continue;
+    const s = top3(rows.map(r => dot(v, R.data, r, d)));
+    if (x !== '_aucun' && catOf(x) === cat) { if (s > sameBest) { sameBest = s; sameId = x; } }
+    else if (s > otherBest) { otherBest = s; otherId = x; }
+  }
+  const catBest = Math.max(tgt, sameBest), hasPos = tgt > -9;
+  let keep = true, like = null;
+  if (otherBest > catBest) { keep = false; like = otherId; }
+  else if (ownN >= 10 && sameBest - tgt > 0.15) { keep = false; like = sameId; }
+  else if (userNeg.length && top3(userNeg.map(e => dotv(v, e))) > Math.max(tgt, -1) + 0.05) { keep = false; like = '_refus'; }
+  const s = (hasPos ? tgt : sameBest) - otherBest;
+  return { s, keep, like, hasPos };
 }
