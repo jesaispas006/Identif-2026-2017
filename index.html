@@ -367,6 +367,17 @@ dialog .in{padding:18px 20px}
    </div>
    <datalist id="trains"><option value="Patins"><option value="Tricycle"><option value="Tricycle inversé"><option value="Quatre roues"></datalist>
    <label class="sw" style="margin-top:8px"><input type="checkbox" id="f-emph"> Stab en H (hélico)</label>
+   <div class="row2">
+    <div><label class="f" for="f-forme">Forme des ailes</label><select id="f-forme"><option value="">—</option><option>Flèche</option><option>Delta</option><option>Droite</option><option>Géométrie variable</option></select></div>
+    <div><label class="f" for="f-bout">Bout d'aile</label><select id="f-bout"><option value="">—</option><option>Winglets</option><option>Saumons</option></select></div>
+   </div>
+   <div class="row2">
+    <div><label class="f" for="f-der">Dérives</label><input type="text" id="f-der" list="ders" placeholder="ex. 1, 2, 2 inclinées"></div>
+    <div><label class="f" for="f-pales">Pales (si point caractéristique)</label><input type="number" id="f-pales" min="0" max="10" inputmode="numeric" placeholder="ex. 2"></div>
+   </div>
+   <datalist id="ders"><option value="1"><option value="2"><option value="2 inclinées"><option value="Queue en V"><option value="V inversé"><option value="Aucune"></datalist>
+   <label class="f" for="f-ea">Entrées d'air <span class="mute">(emplacement · forme)</span></label>
+   <input type="text" id="f-ea" placeholder="ex. Latérales · rectangulaires">
    <label class="f" for="f-canards">Plans canards</label>
    <input type="text" id="f-canards" list="canl" placeholder="Vide si aucun · ex. Oui, Certaines versions">
    <datalist id="canl"><option value="Oui"><option value="Certaines versions"></datalist>
@@ -656,6 +667,11 @@ const pl=(n,w)=>n>1?w.replace(/^(\S+)/,'$1s'):w;
 const carac=a=>[a.role?`Hélicoptère ${a.role==='Combat'?'de combat':a.role==='Transport'?'de transport':a.role.toLowerCase()}`:'',
  a.moteurs&&a.propulsion?`${a.moteurs} ${pl(a.moteurs,a.propulsion.toLowerCase())}`:'',
  a.ailes?`ailes ${a.ailes==='Haute'?'hautes':a.ailes==='Basse'?'basses':a.ailes==='Médiane'?'médianes':a.ailes.toLowerCase()}`:'',a.canards?(a.canards==='Oui'?'plans canards':`plans canards (${a.canards.charAt(0).toLowerCase()+a.canards.slice(1)})`):'',
+ a.formeAiles?(a.formeAiles==='Géométrie variable'?'ailes à géométrie variable':a.formeAiles==='Delta'?'aile delta':`ailes ${a.formeAiles==='Flèche'?'en flèche':a.formeAiles.toLowerCase()+'s'}`):'',
+ a.boutAile?(a.boutAile==='Winglets'?'winglets':'saumons en bout d\'aile'):'',
+ a.derives?(/^\d/.test(a.derives)?`${a.derives.replace(/^(\d+)/,'$1 dérive'+(/^1\b/.test(a.derives)?'':'s'))}`:'dérive : '+a.derives.charAt(0).toLowerCase()+a.derives.slice(1)):'',
+ a.entreesAir?'entrées d\'air : '+(a.entreesAir.charAt(0).toLowerCase()+a.entreesAir.slice(1)).replace(/\s·\s/g,', '):'',
+ a.pales?`rotor à ${a.pales} pales`:'',
  a.train?(/^patins/i.test(a.train)?a.train.charAt(0).toLowerCase()+a.train.slice(1):a.train==='Tricycle'?'roues en tricycle (roue avant)':a.train==='Tricycle inversé'?'roues en tricycle inversé (roulette de queue)':a.train.toLowerCase()):'',
  a.anticouple?(a.anticouple==='Rotor de queue'?'rotor de queue classique':a.anticouple.toLowerCase()):'',
  a.empennage?'stab '+a.empennage.replace(/^En /,'en '):'',
@@ -812,7 +828,7 @@ $('form').onsubmit=async e=>{
  e.preventDefault();const nom=$('f-nom').value.trim();if(!nom)return;
  const a={id:editId||'u-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nom,constructeur:$('f-cons').value.trim(),categorie:$('f-cat').value.trim()||'Autre',pays:$('f-pays').value.trim(),annee:+$('f-an').value||null,
   code:$('f-code').value.trim(),surnom:$('f-surnom').value.trim(),alias:$('f-alias').value.split(',').map(s=>s.trim()).filter(Boolean),infos:$('f-infos').value.trim(),image:'',images:curImgs,
-  moteurs:+$('f-mot').value||null,propulsion:$('f-prop').value,stab:$('f-stab').value.trim(),ailes:$('f-ailes').value,canards:$('f-canards').value.trim(),role:$('f-role').value,train:$('f-train').value.trim(),anticouple:$('f-anti').value,empennage:$('f-emph').checked?'En H':''};
+  moteurs:+$('f-mot').value||null,propulsion:$('f-prop').value,stab:$('f-stab').value.trim(),ailes:$('f-ailes').value,canards:$('f-canards').value.trim(),role:$('f-role').value,train:$('f-train').value.trim(),anticouple:$('f-anti').value,empennage:$('f-emph').checked?'En H':'',formeAiles:$('f-forme').value,boutAile:$('f-bout').value,derives:$('f-der').value.trim(),pales:+$('f-pales').value||null,entreesAir:$('f-ea').value.trim()};
  await DB.put(a);mine=await DB.all();rebuild();toast(editId?'Avion modifié':'Avion ajouté');resetForm();renderList();
 };
 $('list').onclick=async e=>{
@@ -820,7 +836,7 @@ $('list').onclick=async e=>{
  if(ad){quickId=ad.dataset.add;$('quick').click();return}
  if(ed){const a=all.find(x=>x.id===ed.dataset.ed);if(!a)return;editId=a.id;curImgs=imgsOf(a);
   $('f-nom').value=a.nom;$('f-cons').value=a.constructeur||'';$('f-cat').value=a.categorie||'';$('f-pays').value=a.pays||'';$('f-an').value=a.annee||'';$('f-alias').value=(a.alias||[]).join(', ');$('f-code').value=a.code||'';$('f-surnom').value=a.surnom||'';$('f-infos').value=a.infos||'';
-  $('f-mot').value=a.moteurs||'';$('f-prop').value=a.propulsion||'';$('f-stab').value=a.stab||'';$('f-ailes').value=a.ailes||'';$('f-canards').value=a.canards||'';$('f-role').value=a.role||'';$('f-train').value=a.train||'';$('f-anti').value=a.anticouple||'';$('f-emph').checked=a.empennage==='En H';
+  $('f-mot').value=a.moteurs||'';$('f-prop').value=a.propulsion||'';$('f-stab').value=a.stab||'';$('f-ailes').value=a.ailes||'';$('f-canards').value=a.canards||'';$('f-role').value=a.role||'';$('f-train').value=a.train||'';$('f-anti').value=a.anticouple||'';$('f-emph').checked=a.empennage==='En H';$('f-forme').value=a.formeAiles||'';$('f-bout').value=a.boutAile||'';$('f-der').value=a.derives||'';$('f-pales').value=a.pales||'';$('f-ea').value=a.entreesAir||'';
   showPrev();$('formt').textContent='Modifier : '+a.nom;$('cancel').hidden=false;$('form').scrollIntoView({behavior:'smooth'})}
  if(del){const a=mine.find(x=>x.id===del.dataset.del);const b=a&&isBase(a.id);if(a&&await ask(b?`Remettre « ${a.nom} » comme dans la liste d'origine (photo et modifications effacées) ?`:`Supprimer « ${a.nom} » ?`)){await DB.del(a.id);mine=await DB.all();rebuild();renderList();toast(b?'Avion réinitialisé':'Avion supprimé')}}
 };
@@ -916,7 +932,7 @@ function setIco(id){try{localStorage.setItem('icone',id)}catch{}
  renderIcos();toast('Icône « '+ICOS[+id-1]+' » choisie')}
 $('icos').onclick=e=>{const b=e.target.closest('.ic');if(b)setIco(b.dataset.ic)};
 /* Mise à jour automatique : si le site en ligne a une version plus récente que celle en mémoire, on recharge une fois */
-const APPV='v20261220-0700';
+const APPV='v20261220-0800';
 (async()=>{try{if(location.protocol!=='https:')return;const r=await fetch(location.pathname+'?maj='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APPV='([^']+)'/);
  if(m&&m[1]!==APPV&&sessionStorage.getItem('majv')!==m[1]){sessionStorage.setItem('majv',m[1]);location.reload()}}catch{}})();
 function ask(q){return new Promise(r=>{$('cq').textContent=q;const d=$('confirm');d.showModal();$('cyes').onclick=()=>{d.close();r(true)};$('cno').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}

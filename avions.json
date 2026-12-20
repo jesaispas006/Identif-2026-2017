@@ -13,7 +13,9 @@
   "moteurs": 1,
   "propulsion": "Turbopropulseur",
   "stab": "Bas",
-  "ailes": "Basse"
+  "ailes": "Basse",
+  "derives": "1",
+  "formeAiles": "Droite"
  },
  {
   "id": "awacs",
@@ -26,7 +28,10 @@
   "moteurs": 4,
   "propulsion": "Turboréacteur",
   "stab": "Bas",
-  "ailes": "Basse"
+  "ailes": "Basse",
+  "derives": "1",
+  "formeAiles": "Flèche",
+  "entreesAir": "Nacelles sous les ailes · rondes"
  },
  {
   "id": "cessna-206",
@@ -39,7 +44,9 @@
   "moteurs": 1,
   "propulsion": "Moteur à pistons",
   "stab": "Bas",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "1",
+  "formeAiles": "Droite"
  },
  {
   "id": "cessna-208-caravan",
@@ -52,7 +59,9 @@
   "moteurs": 1,
   "propulsion": "Turbopropulseur",
   "stab": "Bas",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "1",
+  "formeAiles": "Droite"
  },
  {
   "id": "eurofighter-typhoon",
@@ -66,7 +75,11 @@
   "propulsion": "Turboréacteur",
   "stab": "Aucun (delta)",
   "ailes": "Médiane",
-  "canards": "Oui"
+  "canards": "Oui",
+  "derives": "1",
+  "formeAiles": "Delta",
+  "entreesAir": "Sous le fuselage · rectangulaire (en « sourire »)",
+  "boutAile": "Saumons"
  },
  {
   "id": "f-5-tiger",
@@ -79,7 +92,10 @@
   "moteurs": 2,
   "propulsion": "Turboréacteur",
   "stab": "Bas",
-  "ailes": "Basse"
+  "ailes": "Basse",
+  "derives": "1",
+  "formeAiles": "Flèche",
+  "entreesAir": "Latérales · ovales"
  },
  {
   "id": "f-15-eagle",
@@ -92,7 +108,10 @@
   "moteurs": 2,
   "propulsion": "Turboréacteur",
   "stab": "Médian",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "2",
+  "formeAiles": "Flèche",
+  "entreesAir": "Latérales · rectangulaires"
  },
  {
   "id": "f-16-falcon",
@@ -105,7 +124,10 @@
   "moteurs": 1,
   "propulsion": "Turboréacteur",
   "stab": "Médian",
-  "ailes": "Médiane"
+  "ailes": "Médiane",
+  "derives": "1",
+  "formeAiles": "Flèche",
+  "entreesAir": "Sous le fuselage · ovale (en « bouche »)"
  },
  {
   "id": "f-18-hornet",
@@ -118,7 +140,10 @@
   "moteurs": 2,
   "propulsion": "Turboréacteur",
   "stab": "Médian",
-  "ailes": "Médiane"
+  "ailes": "Médiane",
+  "derives": "2 inclinées",
+  "formeAiles": "Flèche",
+  "entreesAir": "Sous l'emplanture des ailes · en D"
  },
  {
   "id": "f-35-lightning",
@@ -131,7 +156,10 @@
   "moteurs": 1,
   "propulsion": "Turboréacteur",
   "stab": "Médian",
-  "ailes": "Médiane"
+  "ailes": "Médiane",
+  "derives": "2 inclinées",
+  "formeAiles": "Flèche",
+  "entreesAir": "Latérales · DSI (bosse, sans séparateur)"
  },
  {
   "id": "harrier-av-8",
@@ -147,7 +175,10 @@
   "moteurs": 1,
   "propulsion": "Turboréacteur",
   "stab": "Haut",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "1",
+  "formeAiles": "Flèche",
+  "entreesAir": "Latérales · grandes, arrondies"
  },
  {
   "id": "j-10-chinois",
@@ -161,7 +192,10 @@
   "propulsion": "Turboréacteur",
   "stab": "Aucun (delta)",
   "ailes": "Médiane",
-  "canards": "Oui"
+  "canards": "Oui",
+  "derives": "1",
+  "formeAiles": "Delta",
+  "entreesAir": "Sous le fuselage · rectangulaire"
  },
  {
   "id": "j-20-fagin-firefang",
@@ -178,7 +212,10 @@
   "propulsion": "Turboréacteur",
   "stab": "Aucun (delta)",
   "ailes": "Médiane",
-  "canards": "Oui"
+  "canards": "Oui",
+  "derives": "2 inclinées",
+  "formeAiles": "Delta",
+  "entreesAir": "Latérales · DSI (bosse, sans séparateur)"
  },
  {
   "id": "mig-23-27-flogger",
@@ -191,7 +228,10 @@
   "moteurs": 1,
   "propulsion": "Turboréacteur",
   "stab": "Médian",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "1",
+  "formeAiles": "Géométrie variable",
+  "entreesAir": "Latérales · rectangulaires"
  },
  {
   "id": "mig-29-fulcrum",
@@ -204,7 +244,10 @@
   "moteurs": 2,
   "propulsion": "Turboréacteur",
   "stab": "Médian",
-  "ailes": "Médiane"
+  "ailes": "Médiane",
+  "derives": "2",
+  "formeAiles": "Flèche",
+  "entreesAir": "Sous l'emplanture des ailes · rectangulaires"
  },
  {
   "id": "mig-31-foxhound",
@@ -217,7 +260,10 @@
   "moteurs": 2,
   "propulsion": "Turboréacteur",
   "stab": "Médian",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "2",
+  "formeAiles": "Flèche",
+  "entreesAir": "Latérales · rectangulaires, très grandes"
  },
  {
   "id": "mirage-2000",
@@ -228,7 +274,10 @@
   "moteurs": 1,
   "propulsion": "Turboréacteur",
   "stab": "Aucun (delta)",
-  "ailes": "Basse"
+  "ailes": "Basse",
+  "derives": "1",
+  "formeAiles": "Delta",
+  "entreesAir": "Latérales · demi-cercles avec cône"
  },
  {
   "id": "pc-12-pilatus",
@@ -241,7 +290,10 @@
   "moteurs": 1,
   "propulsion": "Turbopropulseur",
   "stab": "En T",
-  "ailes": "Basse"
+  "ailes": "Basse",
+  "derives": "1",
+  "formeAiles": "Droite",
+  "boutAile": "Winglets"
  },
  {
   "id": "rafale",
@@ -253,7 +305,10 @@
   "propulsion": "Turboréacteur",
   "stab": "Aucun (delta)",
   "ailes": "Basse",
-  "canards": "Oui"
+  "canards": "Oui",
+  "derives": "1",
+  "formeAiles": "Delta",
+  "entreesAir": "Latérales basses, sous le cockpit · arrondies"
  },
  {
   "id": "short-330-360",
@@ -264,7 +319,9 @@
   "moteurs": 2,
   "propulsion": "Turbopropulseur",
   "stab": "Haut (330, double dérive) / bas (360)",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "2 (330) / 1 (360)",
+  "formeAiles": "Droite"
  },
  {
   "id": "su-17-20-22-fitter",
@@ -277,7 +334,10 @@
   "moteurs": 1,
   "propulsion": "Turboréacteur",
   "stab": "Médian",
-  "ailes": "Médiane"
+  "ailes": "Médiane",
+  "derives": "1",
+  "formeAiles": "Géométrie variable",
+  "entreesAir": "Dans le nez · ronde avec cône"
  },
  {
   "id": "su-24-fencer",
@@ -290,7 +350,10 @@
   "moteurs": 2,
   "propulsion": "Turboréacteur",
   "stab": "Médian",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "1",
+  "formeAiles": "Géométrie variable",
+  "entreesAir": "Latérales · rectangulaires"
  },
  {
   "id": "su-25-frogfoot",
@@ -303,7 +366,10 @@
   "moteurs": 2,
   "propulsion": "Turboréacteur",
   "stab": "Médian",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "1",
+  "formeAiles": "Flèche",
+  "entreesAir": "Latérales · ovales"
  },
  {
   "id": "su-27-30-33-35-flanker",
@@ -317,7 +383,10 @@
   "propulsion": "Turboréacteur",
   "stab": "Médian",
   "ailes": "Médiane",
-  "canards": "Certaines versions : Su-30MKI, Su-33"
+  "canards": "Certaines versions : Su-30MKI, Su-33",
+  "derives": "2",
+  "formeAiles": "Flèche",
+  "entreesAir": "Sous l'emplanture des ailes · rectangulaires"
  },
  {
   "id": "su-57-felon",
@@ -330,7 +399,10 @@
   "moteurs": 2,
   "propulsion": "Turboréacteur",
   "stab": "Médian",
-  "ailes": "Médiane"
+  "ailes": "Médiane",
+  "derives": "2 inclinées",
+  "formeAiles": "Flèche",
+  "entreesAir": "Sous l'emplanture des ailes · rectangulaires inclinées"
  },
  {
   "id": "jas-39-gripen-fab-gripen-f-39e",
@@ -347,7 +419,10 @@
   "propulsion": "Turboréacteur",
   "stab": "Aucun (delta)",
   "ailes": "Médiane",
-  "canards": "Oui"
+  "canards": "Oui",
+  "derives": "1",
+  "formeAiles": "Delta",
+  "entreesAir": "Latérales · en D"
  },
  {
   "id": "tornado",
@@ -358,7 +433,10 @@
   "moteurs": 2,
   "propulsion": "Turboréacteur",
   "stab": "Bas",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "1",
+  "formeAiles": "Géométrie variable",
+  "entreesAir": "Latérales · rectangulaires"
  },
  {
   "id": "a400m",
@@ -371,7 +449,9 @@
   "moteurs": 4,
   "propulsion": "Turbopropulseur",
   "stab": "En T",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "1",
+  "formeAiles": "Flèche"
  },
  {
   "id": "airbus-a330-mrtt",
@@ -384,7 +464,11 @@
   "moteurs": 2,
   "propulsion": "Turboréacteur",
   "stab": "Bas",
-  "ailes": "Basse"
+  "ailes": "Basse",
+  "derives": "1",
+  "formeAiles": "Flèche",
+  "entreesAir": "Nacelles sous les ailes · rondes",
+  "boutAile": "Winglets"
  },
  {
   "id": "atlantique-2",
@@ -397,7 +481,9 @@
   "moteurs": 2,
   "propulsion": "Turbopropulseur",
   "stab": "Bas",
-  "ailes": "Médiane"
+  "ailes": "Médiane",
+  "derives": "1",
+  "formeAiles": "Droite"
  },
  {
   "id": "beechcraft-rc-12k-kookiya",
@@ -410,7 +496,10 @@
   "moteurs": 2,
   "propulsion": "Turbopropulseur",
   "stab": "En T",
-  "ailes": "Basse"
+  "ailes": "Basse",
+  "derives": "1",
+  "formeAiles": "Droite",
+  "boutAile": "Saumons"
  },
  {
   "id": "c-5-galaxy",
@@ -423,7 +512,10 @@
   "moteurs": 4,
   "propulsion": "Turboréacteur",
   "stab": "En T",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "1",
+  "formeAiles": "Flèche",
+  "entreesAir": "Nacelles sous les ailes · rondes"
  },
  {
   "id": "c-17-globemaster-iii",
@@ -436,7 +528,11 @@
   "moteurs": 4,
   "propulsion": "Turboréacteur",
   "stab": "En T",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "1",
+  "formeAiles": "Flèche",
+  "entreesAir": "Nacelles sous les ailes · rondes",
+  "boutAile": "Winglets"
  },
  {
   "id": "c-27j-spartan",
@@ -449,7 +545,9 @@
   "moteurs": 2,
   "propulsion": "Turbopropulseur",
   "stab": "Bas",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "1",
+  "formeAiles": "Droite"
  },
  {
   "id": "c-130-hercules",
@@ -462,7 +560,9 @@
   "moteurs": 4,
   "propulsion": "Turbopropulseur",
   "stab": "Bas",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "1",
+  "formeAiles": "Droite"
  },
  {
   "id": "casa-cn-235-295",
@@ -473,7 +573,9 @@
   "moteurs": 2,
   "propulsion": "Turbopropulseur",
   "stab": "Bas",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "1",
+  "formeAiles": "Droite"
  },
  {
   "id": "embraer-c-ou-r-99",
@@ -484,7 +586,10 @@
   "moteurs": 2,
   "propulsion": "Turboréacteur",
   "stab": "En T",
-  "ailes": "Basse"
+  "ailes": "Basse",
+  "derives": "1",
+  "formeAiles": "Flèche",
+  "entreesAir": "Nacelles à l'arrière du fuselage · rondes"
  },
  {
   "id": "embraer-emb-110",
@@ -497,7 +602,9 @@
   "moteurs": 2,
   "propulsion": "Turbopropulseur",
   "stab": "Bas",
-  "ailes": "Basse"
+  "ailes": "Basse",
+  "derives": "1",
+  "formeAiles": "Droite"
  },
  {
   "id": "embraer-kc-390-c-390-millennium",
@@ -513,7 +620,10 @@
   "moteurs": 2,
   "propulsion": "Turboréacteur",
   "stab": "En T",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "1",
+  "formeAiles": "Flèche",
+  "entreesAir": "Nacelles sous les ailes · rondes"
  },
  {
   "id": "e-2c-hawkeye",
@@ -526,7 +636,9 @@
   "moteurs": 2,
   "propulsion": "Turbopropulseur",
   "stab": "Haut (4 dérives)",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "4",
+  "formeAiles": "Droite"
  },
  {
   "id": "il-76-candid",
@@ -539,7 +651,10 @@
   "moteurs": 4,
   "propulsion": "Turboréacteur",
   "stab": "En T",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "1",
+  "formeAiles": "Flèche",
+  "entreesAir": "Nacelles sous les ailes · rondes"
  },
  {
   "id": "l-410-turbolet",
@@ -552,7 +667,10 @@
   "moteurs": 2,
   "propulsion": "Turbopropulseur",
   "stab": "Haut",
-  "ailes": "Haute"
+  "ailes": "Haute",
+  "derives": "1",
+  "formeAiles": "Droite",
+  "boutAile": "Saumons"
  },
  {
   "id": "p-3-orion",
@@ -565,7 +683,9 @@
   "moteurs": 4,
   "propulsion": "Turbopropulseur",
   "stab": "Bas",
-  "ailes": "Basse"
+  "ailes": "Basse",
+  "derives": "1",
+  "formeAiles": "Droite"
  },
  {
   "id": "ah-1-cobra-super-cobra",
@@ -580,7 +700,9 @@
   "surnom": "Cobra",
   "role": "Combat",
   "train": "Patins",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1",
+  "pales": 2
  },
  {
   "id": "ah-64-apache-longbow",
@@ -595,7 +717,8 @@
   "surnom": "Apache",
   "role": "Combat",
   "train": "Tricycle inversé",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1"
  },
  {
   "id": "black-hawk-uh-60-ch-60-mh-60",
@@ -612,7 +735,8 @@
   "surnom": "Black Hawk",
   "role": "Transport",
   "train": "Tricycle inversé",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1"
  },
  {
   "id": "caracal-ec725",
@@ -627,7 +751,8 @@
   "surnom": "Caracal",
   "role": "Transport",
   "train": "Tricycle",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1"
  },
  {
   "id": "ch-47-chinook",
@@ -639,7 +764,8 @@
   "surnom": "Chinook",
   "role": "Transport",
   "train": "Quatre roues",
-  "anticouple": "Rotors en tandem"
+  "anticouple": "Rotors en tandem",
+  "derives": "Aucune (rotors en tandem)"
  },
  {
   "id": "ch-53-stallion",
@@ -651,7 +777,8 @@
   "surnom": "Stallion",
   "role": "Transport",
   "train": "Tricycle",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1"
  },
  {
   "id": "cougar-as532",
@@ -666,7 +793,8 @@
   "surnom": "Cougar",
   "role": "Transport",
   "train": "Tricycle",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1"
  },
  {
   "id": "defender-md-500",
@@ -678,7 +806,8 @@
   "surnom": "Defender",
   "role": "Léger / reconnaissance",
   "train": "Patins",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1"
  },
  {
   "id": "ec135",
@@ -689,7 +818,8 @@
   "role": "Léger / reconnaissance",
   "train": "Patins",
   "anticouple": "Fenestron",
-  "empennage": "En H"
+  "empennage": "En H",
+  "derives": "1"
  },
  {
   "id": "ec145-uh-72a-lakota",
@@ -705,7 +835,8 @@
   "role": "Transport",
   "train": "Patins",
   "anticouple": "Rotor de queue",
-  "empennage": "En H"
+  "empennage": "En H",
+  "derives": "1"
  },
  {
   "id": "ec665-tigre",
@@ -718,7 +849,8 @@
   "role": "Combat",
   "train": "Tricycle inversé",
   "anticouple": "Rotor de queue",
-  "empennage": "En H"
+  "empennage": "En H",
+  "derives": "1"
  },
  {
   "id": "eh101-merlin",
@@ -730,7 +862,8 @@
   "surnom": "Merlin",
   "role": "Transport",
   "train": "Tricycle",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1"
  },
  {
   "id": "fennec-as550",
@@ -745,7 +878,8 @@
   "surnom": "Fennec",
   "role": "Léger / reconnaissance",
   "train": "Patins",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1"
  },
  {
   "id": "gazelle-sa341-342",
@@ -760,7 +894,8 @@
   "surnom": "Gazelle",
   "role": "Léger / reconnaissance",
   "train": "Patins",
-  "anticouple": "Fenestron"
+  "anticouple": "Fenestron",
+  "derives": "1"
  },
  {
   "id": "hal-dhruv",
@@ -773,7 +908,8 @@
   "role": "Transport",
   "train": "Patins (roues sur la version marine)",
   "anticouple": "Rotor de queue",
-  "empennage": "En H"
+  "empennage": "En H",
+  "derives": "1"
  },
  {
   "id": "iroquois-uh-1-bell-212",
@@ -788,7 +924,9 @@
   "surnom": "Iroquois",
   "role": "Transport",
   "train": "Patins",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1",
+  "pales": 2
  },
  {
   "id": "ka-52-alligator",
@@ -801,7 +939,8 @@
   "role": "Combat",
   "train": "Tricycle",
   "anticouple": "Rotors coaxiaux",
-  "empennage": "En H"
+  "empennage": "En H",
+  "derives": "1"
  },
  {
   "id": "kiowa-oh-58",
@@ -816,7 +955,8 @@
   "surnom": "Kiowa",
   "role": "Léger / reconnaissance",
   "train": "Patins",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1"
  },
  {
   "id": "mi-8-mi-17-hip",
@@ -831,7 +971,8 @@
   "surnom": "Hip",
   "role": "Transport",
   "train": "Tricycle",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1"
  },
  {
   "id": "mi-24-hind-mil-ah-2-sabre",
@@ -846,7 +987,8 @@
   "surnom": "Hind",
   "role": "Combat",
   "train": "Tricycle",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1"
  },
  {
   "id": "mi-26-halo",
@@ -858,7 +1000,8 @@
   "surnom": "Halo",
   "role": "Transport",
   "train": "Tricycle",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1"
  },
  {
   "id": "mi-28-havoc",
@@ -870,7 +1013,8 @@
   "surnom": "Havoc",
   "role": "Combat",
   "train": "Tricycle inversé",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1"
  },
  {
   "id": "nh90-ca-man",
@@ -882,7 +1026,8 @@
   "surnom": "Caïman",
   "role": "Transport",
   "train": "Tricycle",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1"
  },
  {
   "id": "panther-dauphin-as565",
@@ -898,7 +1043,8 @@
   "role": "Léger / reconnaissance",
   "train": "Tricycle",
   "anticouple": "Fenestron",
-  "empennage": "En H"
+  "empennage": "En H",
+  "derives": "1"
  },
  {
   "id": "puma-sa330",
@@ -913,7 +1059,8 @@
   "surnom": "Puma",
   "role": "Transport",
   "train": "Tricycle",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1"
  },
  {
   "id": "tai-t625",
@@ -925,7 +1072,8 @@
   "surnom": "Gökbey",
   "role": "Transport",
   "train": "Tricycle",
-  "anticouple": "Rotor de queue"
+  "anticouple": "Rotor de queue",
+  "derives": "1"
  },
  {
   "id": "ababil",
@@ -941,49 +1089,59 @@
   "alias": [],
   "image": "",
   "code": "TB2",
-  "surnom": "Bayraktar"
+  "surnom": "Bayraktar",
+  "derives": "V inversé",
+  "formeAiles": "Droite"
  },
  {
   "id": "eleron-3",
   "nom": "Eleron-3",
   "categorie": "Drones",
   "alias": [],
-  "image": ""
+  "image": "",
+  "formeAiles": "Flèche"
  },
  {
   "id": "harpy",
   "nom": "Harpy",
   "categorie": "Drones",
   "alias": [],
-  "image": ""
+  "image": "",
+  "formeAiles": "Delta"
  },
  {
   "id": "hermes-180",
   "nom": "Hermes 180",
   "categorie": "Drones",
   "alias": [],
-  "image": ""
+  "image": "",
+  "formeAiles": "Droite"
  },
  {
   "id": "hermes-450",
   "nom": "Hermes 450",
   "categorie": "Drones",
   "alias": [],
-  "image": ""
+  "image": "",
+  "derives": "Queue en V",
+  "formeAiles": "Droite"
  },
  {
   "id": "hermes-900",
   "nom": "Hermes 900",
   "categorie": "Drones",
   "alias": [],
-  "image": ""
+  "image": "",
+  "derives": "Queue en V",
+  "formeAiles": "Droite"
  },
  {
   "id": "hermes-1500",
   "nom": "Hermes 1500",
   "categorie": "Drones",
   "alias": [],
-  "image": ""
+  "image": "",
+  "formeAiles": "Droite"
  },
  {
   "id": "heron-eads-eagle",
@@ -993,14 +1151,17 @@
    "Heron",
    "EADS Eagle"
   ],
-  "image": ""
+  "image": "",
+  "derives": "2 (double poutre)",
+  "formeAiles": "Droite"
  },
  {
   "id": "kub-bla",
   "nom": "KUB-BLA",
   "categorie": "Drones",
   "alias": [],
-  "image": ""
+  "image": "",
+  "formeAiles": "Delta"
  },
  {
   "id": "mq-9-rq-9-reaper",
@@ -1012,35 +1173,42 @@
   ],
   "image": "",
   "code": "MQ-9",
-  "surnom": "Reaper"
+  "surnom": "Reaper",
+  "derives": "Queue en Y (V + dérive sous le fuselage)",
+  "formeAiles": "Droite"
  },
  {
   "id": "mohajer-6",
   "nom": "Mohajer 6",
   "categorie": "Drones",
   "alias": [],
-  "image": ""
+  "image": "",
+  "formeAiles": "Droite"
  },
  {
   "id": "orlan-10",
   "nom": "Orlan-10",
   "categorie": "Drones",
   "alias": [],
-  "image": ""
+  "image": "",
+  "formeAiles": "Droite"
  },
  {
   "id": "orion",
   "nom": "Orion",
   "categorie": "Drones",
   "alias": [],
-  "image": ""
+  "image": "",
+  "formeAiles": "Droite"
  },
  {
   "id": "patroller",
   "nom": "Patroller",
   "categorie": "Drones",
   "alias": [],
-  "image": ""
+  "image": "",
+  "derives": "1",
+  "formeAiles": "Droite"
  },
  {
   "id": "rq-7-shadow-200",
@@ -1049,7 +1217,9 @@
   "alias": [],
   "image": "",
   "code": "RQ-7",
-  "surnom": "Shadow"
+  "surnom": "Shadow",
+  "derives": "V inversé (double poutre)",
+  "formeAiles": "Droite"
  },
  {
   "id": "saeqeh-saegheh-2-shahed-191",
@@ -1060,7 +1230,9 @@
    "Saegheh-2",
    "Shahed 191"
   ],
-  "image": ""
+  "image": "",
+  "derives": "Aucune (aile volante)",
+  "formeAiles": "Flèche"
  },
  {
   "id": "sayed-2-yasir",
@@ -1070,7 +1242,8 @@
    "Sayed-2",
    "Yasir"
   ],
-  "image": ""
+  "image": "",
+  "formeAiles": "Droite"
  },
  {
   "id": "scaneagle-zala-421-16e2",
@@ -1080,14 +1253,18 @@
    "ScanEagle",
    "ZALA 421-16E2"
   ],
-  "image": ""
+  "image": "",
+  "derives": "Pas de dérive centrale (dérives en bout d'aile)",
+  "formeAiles": "Flèche"
  },
  {
   "id": "searcher",
   "nom": "Searcher",
   "categorie": "Drones",
   "alias": [],
-  "image": ""
+  "image": "",
+  "derives": "2 (double poutre)",
+  "formeAiles": "Droite"
  },
  {
   "id": "shahed-101",
@@ -1101,7 +1278,8 @@
   "nom": "Shahed 129",
   "categorie": "Drones",
   "alias": [],
-  "image": ""
+  "image": "",
+  "formeAiles": "Droite"
  },
  {
   "id": "shahed-136-gerbera",
@@ -1111,20 +1289,25 @@
    "Shahed 136",
    "Gerbera"
   ],
-  "image": ""
+  "image": "",
+  "derives": "Dérives en bout d'aile",
+  "formeAiles": "Delta"
  },
  {
   "id": "tupolev-tu-141-143",
   "nom": "Tupolev Tu-141/143",
   "categorie": "Drones",
   "alias": [],
-  "image": ""
+  "image": "",
+  "derives": "1",
+  "formeAiles": "Delta"
  },
  {
   "id": "uj-22",
   "nom": "UJ-22",
   "categorie": "Drones",
   "alias": [],
-  "image": ""
+  "image": "",
+  "formeAiles": "Droite"
  }
 ]
