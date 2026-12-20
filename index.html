@@ -66,6 +66,11 @@ textarea{min-height:80px;resize:vertical}
 .prog i{display:block;height:100%;background:var(--sky);transition:width .3s}
 .photo{position:relative;background:var(--dk);border-radius:16px;overflow:hidden;aspect-ratio:16/9;max-height:58vh;width:100%;display:grid;place-items:center}
 .photo img{width:100%;height:100%;object-fit:contain}
+.flashc{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.72);color:#fff;font-weight:800;font-size:22px;padding:6px 14px;border-radius:999px;font-variant-numeric:tabular-nums}
+.photo.masque img,.photo.masque .cat,.photo.masque .badph{visibility:hidden}
+.photo.masque .flashc{top:50%;left:50%;right:auto;transform:translate(-50%,-50%);font-size:clamp(28px,7vw,54px);padding:14px 28px;background:var(--hd,#123);text-align:center;line-height:1.15}
+.photo.masque .flashc small{display:block;font-size:.4em;font-weight:600;opacity:.85}
+.flashc.urg{color:#ff6b6b}
 .photo .cat{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:3px 10px;font-size:14px}
 .prompt{background:var(--dk);color:#fff;border-radius:16px;padding:36px 20px;text-align:center;display:grid;gap:8px}
 .prompt[hidden],.sw[hidden],.photo[hidden],.prog[hidden]{display:none}.prompt small{color:var(--dm,#9aabc2);font-size:17px}
@@ -254,6 +259,8 @@ dialog .in{padding:18px 20px}
    <div class="modes" id="modes">
     <button class="mode on" data-mode="normal"><b>Normal</b><small>Une série de 10, 20 questions ou tous les appareils</small></button>
     <button class="mode" data-mode="infini"><b>Infini</b><small>On joue jusqu'à la première erreur</small></button>
+    <button class="mode" data-mode="flash"><b>Flash</b><small>7 s pour regarder la photo, puis 7 s pour répondre</small></button>
+    <button class="mode" data-mode="duel"><b>Duel des sosies</b><small>Deux appareils qui se ressemblent : lequel est sur la photo ?</small></button>
     <button class="mode" data-mode="otan"><b>Code OTAN</b><small>Code OTAN → nom, et inversement</small></button>
    </div>
    <div id="repw"><label class="f">Type de réponse</label>
@@ -290,7 +297,7 @@ dialog .in{padding:18px 20px}
   <div class="prog"><i id="progbar" style="width:0"></i></div>
   <span id="qscore">0 pt</span>
   </div>
- <div class="photo" id="qphoto"><img id="qimg" alt="Appareil à identifier"><span class="cat" id="qcat"></span><button type="button" class="badph" id="bad">Mauvaise photo</button></div>
+ <div class="photo" id="qphoto"><img id="qimg" alt="Appareil à identifier"><span class="cat" id="qcat"></span><span class="flashc" id="flashc" hidden></span><button type="button" class="badph" id="bad">Mauvaise photo</button></div>
  <div class="prompt" id="qtext" hidden></div>
  <div class="choices" id="choices"></div>
  <form class="typed" id="typed" hidden>
@@ -531,13 +538,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 
 /* Accueil */
 if(['qcm','saisie','chrono'].includes(settings.mode)){settings.rep=settings.mode==='saisie'?'saisie':'qcm';settings.mode='normal'}
-if(!['normal','infini','otan'].includes(settings.mode))settings.mode='normal';
+if(!['normal','infini','flash','duel','otan'].includes(settings.mode))settings.mode='normal';
 settings.rep=settings.rep==='saisie'?'saisie':'qcm';settings.excl=settings.excl||[];
-const MODES={qcm:'Normal · QCM',saisie:'Normal · Saisie libre',infini:'Infini · QCM','infini-saisie':'Infini · Saisie libre',otan:'Code OTAN · QCM','otan-saisie':'Code OTAN · Saisie libre'};
-const recKey=(m,typed)=>m==='otan'?(typed?'otan-saisie':'otan'):m==='infini'?(typed?'infini-saisie':'infini'):(typed?'saisie':'qcm');
+const MODES={qcm:'Normal · QCM',saisie:'Normal · Saisie libre',flash:'Flash · QCM','flash-saisie':'Flash · Saisie libre',duel:'Duel des sosies',infini:'Infini · QCM','infini-saisie':'Infini · Saisie libre',otan:'Code OTAN · QCM','otan-saisie':'Code OTAN · Saisie libre'};
+const recKey=(m,typed)=>m==='duel'?'duel':m==='flash'?(typed?'flash-saisie':'flash'):m==='otan'?(typed?'otan-saisie':'otan'):m==='infini'?(typed?'infini-saisie':'infini'):(typed?'saisie':'qcm');
 const fmt=(k,v)=>k.startsWith('infini')?v+' d\'affilée':v+' %';
 const inCats=a=>(!settings.cats.length||settings.cats.includes(a.categorie||'Autre'))&&!settings.excl.includes(a.id);
-const pool=()=>all.filter(a=>inCats(a)&&(settings.mode==='otan'?(a.code&&a.surnom):(!settings.photo||hasPic(a))));
+const pool=()=>all.filter(a=>inCats(a)&&(settings.mode==='otan'?(a.code&&a.surnom):settings.mode==='flash'?hasPic(a):settings.mode==='duel'?(hasPic(a)&&SOSIES[a.id]&&[...SOSIES[a.id]].some(i=>all.some(x=>x.id===i))):(!settings.photo||hasPic(a))));
 function renderHome(){
  const cats=catsOf(all);settings.cats=settings.cats.filter(c=>cats.includes(c));
  $('cats').innerHTML=`<button class="chip ${settings.cats.length?'':'on'}" data-c="">Toutes</button>`+cats.map(c=>`<button class="chip ${settings.cats.includes(c)?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
@@ -545,7 +552,7 @@ function renderHome(){
  document.querySelectorAll('#reps .chip').forEach(b=>b.classList.toggle('on',b.dataset.r===settings.rep));
  document.querySelectorAll('#nbs .chip').forEach(b=>b.classList.toggle('on',+b.dataset.n===settings.n));
  const otan=settings.mode==='otan';
- $('nbw').hidden=settings.mode==='infini';$('photow').hidden=otan;
+ $('nbw').hidden=settings.mode==='infini';$('photow').hidden=otan||settings.mode==='flash'||settings.mode==='duel';$('repw').hidden=settings.mode==='duel';
  const ex=settings.excl.filter(id=>all.some(a=>a.id===id)).length;
  $('advn').textContent=ex?` · ${ex} exclu${ex>1?'s':''}`:'';
  const p=pool().length,tot=all.filter(inCats).length;document.querySelector('#nbs [data-n="0"]').textContent=p+' questions';$('photo').checked=settings.photo;
@@ -590,9 +597,13 @@ $('advreset').onclick=()=>{settings.excl=[];renderHome();renderAdv()};
 const Q={on:false};
 // Chaque question tire un appareil au hasard (1 chance sur N pour chacun, répétitions possibles), quel que soit son nombre de photos
 const tirage=p=>p[Math.random()*p.length|0];
+/* Duel des sosies : groupes d'appareils qui se ressemblent (un appareil peut être dans plusieurs groupes) */
+const SOSIES_G=[["rafale","eurofighter-typhoon","jas-39-gripen-fab-gripen-f-39e","j-10-chinois","mirage-2000"],["f-15-eagle","su-27-30-33-35-flanker","mig-29-fulcrum","f-18-hornet","mig-31-foxhound"],["f-16-falcon","f-35-lightning","j-10-chinois"],["su-57-felon","j-20-fagin-firefang","f-35-lightning"],["su-17-20-22-fitter","mig-23-27-flogger","su-24-fencer","tornado"],["f-5-tiger","f-16-falcon"],["su-25-frogfoot","su-24-fencer"],["harrier-av-8","su-25-frogfoot"],["cessna-206","cessna-208-caravan","pc-12-pilatus"],["pc-12-pilatus","a-29-super-tucano-t-27-tucano"],["short-330-360","l-410-turbolet","embraer-emb-110","beechcraft-rc-12k-kookiya"],["c-130-hercules","a400m","c-27j-spartan","casa-cn-235-295"],["c-17-globemaster-iii","il-76-candid","c-5-galaxy","a400m","embraer-kc-390-c-390-millennium"],["atlantique-2","p-3-orion"],["e-2c-hawkeye","awacs","embraer-c-ou-r-99"],["awacs","airbus-a330-mrtt"],["puma-sa330","cougar-as532","caracal-ec725"],["nh90-ca-man","eh101-merlin","black-hawk-uh-60-ch-60-mh-60","caracal-ec725"],["panther-dauphin-as565","ec135","ec145-uh-72a-lakota","hal-dhruv","tai-t625"],["fennec-as550","gazelle-sa341-342","kiowa-oh-58","defender-md-500"],["ec665-tigre","ah-64-apache-longbow","mi-28-havoc","ah-1-cobra-super-cobra","ka-52-alligator"],["mi-24-hind-mil-ah-2-sabre","mi-28-havoc"],["mi-8-mi-17-hip","mi-26-halo","ch-53-stallion"],["ch-47-chinook","ch-53-stallion"],["iroquois-uh-1-bell-212","kiowa-oh-58"],["hermes-180","hermes-450","hermes-900","hermes-1500"],["heron-eads-eagle","hermes-900","mq-9-rq-9-reaper","bayraktar-tb2"],["mq-9-rq-9-reaper","shahed-129","orion","mohajer-6"],["bayraktar-tb2","shahed-129","orion"],["rq-7-shadow-200","hermes-450","searcher","patroller"],["searcher","heron-eads-eagle"],["scaneagle-zala-421-16e2","sayed-2-yasir","orlan-10"],["shahed-136-gerbera","harpy","kub-bla"],["saeqeh-saegheh-2-shahed-191","shahed-101","eleron-3"],["eleron-3","kub-bla"],["ababil","mohajer-6","tupolev-tu-141-143"],["orlan-10","uj-22","eleron-3"]];
+const SOSIES={};SOSIES_G.forEach(g=>g.forEach(x=>{SOSIES[x]=SOSIES[x]||new Set();g.forEach(y=>{if(y!==x)SOSIES[x].add(y)})}));
+const sosiesDe=(a,names)=>names.filter(x=>SOSIES[a.id]?.has(x.id));
 function startQuiz(){
  const p=shuffle(pool());if(p.length<4)return;const m=settings.mode;
- Object.assign(Q,{on:true,mode:m,typed:settings.rep==='saisie',list:Array.from({length:m==='infini'?1:(settings.n||p.length)},()=>tirage(p)),i:0,score:0,good:0,miss:[],answered:false,over:false,pool:p,names:m==='otan'?all.filter(a=>a.code&&a.surnom):all});
+ Object.assign(Q,{on:true,mode:m,typed:m!=='duel'&&settings.rep==='saisie',list:Array.from({length:m==='infini'?1:(settings.n||p.length)},()=>tirage(p)),i:0,score:0,good:0,miss:[],answered:false,over:false,pool:p,names:m==='otan'?all.filter(a=>a.code&&a.surnom):all});
  Q.key=recKey(m,Q.typed);buildAcc();
  go('quiz');Q.on=true;show();
 }
@@ -601,8 +612,8 @@ function show(){
  if(Q.mode==='infini'&&Q.i>=Q.list.length){Q.list.push(tirage(Q.pool));}
  const a=Q.list[Q.i];Q.cur=a;Q.answered=false;const otan=Q.mode==='otan';
  $('qphoto').hidden=otan;$('qtext').hidden=!otan;
- clearTimeout(Q.auto);
- if(!otan){Q.photo=pickPhoto(a);$('qimg').src=Q.photo?.u||ph(a);$('qcat').textContent=a.categorie||'';$('bad').hidden=!Q.photo}
+ clearTimeout(Q.auto);flashStop();
+ if(!otan){Q.photo=Q.pre&&Q.pre.i===Q.i&&Q.pre.id===a.id&&Q.pre.photo?Q.pre.photo:pickPhoto(a);Q.pre=null;$('qimg').src=Q.photo?.u||ph(a);$('qcat').textContent=a.categorie||'';$('bad').hidden=!Q.photo}
  $('qnum').textContent=Q.mode==='infini'?`Série : ${Q.score}`:`${Q.i+1} / ${Q.list.length}`;
  $('progbar').parentNode.hidden=Q.mode==='infini';
  $('progbar').style.width=Q.i/Q.list.length*100+'%';
@@ -614,7 +625,8 @@ function show(){
   $('qtext').innerHTML=Q.dir==='code'?`<small>Quel est le code OTAN du</small><b>${esc(a.surnom)}</b><small>${esc(a.categorie||'')}</small>`:`<small>Quel est le nom du</small><b>${esc(a.code)}</b><small>${esc(a.categorie||'')}</small>`;
  }
  $('answer').placeholder=otan?(Q.dir==='code'?'Code OTAN… (ex. MiG-29)':'Nom… (ex. Fulcrum)'):"Nom de l'appareil…";
- if(Q.typed){$('answer').value='';$('answer').disabled=false;setTimeout(()=>$('answer').focus(),50);return}
+ if(Q.mode==='flash')flashStart();
+ if(Q.typed){$('answer').value='';$('answer').disabled=false;if(Q.mode!=='flash')setTimeout(()=>$('answer').focus(),50);return}
  const same=shuffle(Q.names.filter(x=>x.id!==a.id&&x.categorie===a.categorie));
  const other=shuffle(Q.names.filter(x=>x.id!==a.id&&x.categorie!==a.categorie));
  let cand=same.concat(other);
@@ -622,7 +634,7 @@ function show(){
   const k=Q.dir==='code'?'code':'surnom',seen=new Set([norm(a[k])]);cand=cand.filter(x=>!seen.has(norm(x[k]))&&seen.add(norm(x[k])));
  }
  const lab=o=>otan?(Q.dir==='code'?o.code:o.surnom):o.nom;
- Q.opts=shuffle([a,...cand.slice(0,3)]);
+ Q.opts=Q.mode==='duel'?shuffle([a,tirage(sosiesDe(a,all))]):shuffle([a,...cand.slice(0,3)]);
  $('choices').innerHTML=Q.opts.map((o,k)=>`<button class="choice" data-k="${k}"><kbd>${k+1}</kbd>${esc(lab(o))}</button>`).join('');
 }
 const lev=(a,b)=>{const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
@@ -648,8 +660,32 @@ function acceptsOtan(a,txt,dir){
  const t=norm(txt);if(!t)return false;const ok=otanForms(a,dir);if(ok.includes(t))return true;
  return ok.some(m=>m.length>5&&!/\d/.test(m)&&lev(m,t)<=(m.length>10?2:1));
 }
+/* Mode Flash : 7 s pour regarder (le compte commence quand la photo est chargée), puis la photo est masquée et il reste 7 s pour répondre.
+   Pendant la réponse, la photo de la question suivante est choisie et préchargée. */
+const FLASH=7;
+function flashStop(){clearInterval(Q.ft);clearTimeout(Q.fw);Q.phase=null;$('qphoto').classList.remove('masque');$('flashc').hidden=true;$('flashc').classList.remove('urg')}
+function flashCount(sec,draw,end){let t=sec;draw(t);clearInterval(Q.ft);Q.ft=setInterval(()=>{t--;if(t<=0){clearInterval(Q.ft);end()}else draw(t)},1000)}
+function flashStart(){
+ const i=Q.i;Q.phase='voir';$('choices').hidden=true;$('typed').hidden=true;
+ const c=$('flashc');c.hidden=false;c.textContent='Chargement…';
+ let parti=false;const img=$('qimg');
+ const go1=()=>{if(parti||!Q.on||Q.i!==i||Q.answered)return;parti=true;img.removeEventListener('load',go1);
+  flashCount(FLASH,t=>{c.textContent='👁 '+t;c.classList.toggle('urg',t<=2)},()=>{if(Q.on&&Q.i===i&&!Q.answered)flashRep()})};
+ if(img.complete&&img.naturalWidth)go1();else{img.addEventListener('load',go1);Q.fw=setTimeout(go1,10000)}
+}
+function flashRep(){
+ const i=Q.i;Q.phase='rep';$('qphoto').classList.add('masque');
+ $('typed').hidden=!Q.typed;$('choices').hidden=Q.typed;
+ if(Q.typed)setTimeout(()=>$('answer').focus(),30);
+ const c=$('flashc');
+ flashCount(FLASH,t=>{c.innerHTML=`${t}<small>pour répondre</small>`;c.classList.toggle('urg',t<=2)},()=>{if(Q.on&&Q.i===i&&!Q.answered){Q.timeout=true;answer(false,null)}});
+ // précharge la photo suivante
+ const j=Q.i+1,nx=Q.list[j];
+ if(nx){const ph=pickPhoto(nx);Q.pre={i:j,id:nx.id,photo:ph};if(ph){const im=new Image();im.referrerPolicy='no-referrer';im.src=ph.u}}
+}
 function answer(ok,picked){
  if(Q.answered||!Q.on)return;Q.answered=true;const a=Q.cur;
+ const temps=Q.timeout;Q.timeout=false;if(Q.mode==='flash'){flashStop();$('typed').hidden=!Q.typed;$('choices').hidden=Q.typed}
  if(Q.mode!=='otan'){const st=store.get('perf',{});const s=st[a.id]||{n:0,ok:0,nom:a.nom};s.n++;if(ok)s.ok++;s.nom=a.nom;st[a.id]=s;store.set('perf',st)}
  if(ok){Q.good++;Q.score++}else Q.miss.push({a,picked,dir:Q.dir,photo:Q.photo,typed:Q.typed?$('answer').value.trim():''});
  if(Q.mode==='infini'&&!ok)Q.over=true;
@@ -662,7 +698,7 @@ function answer(ok,picked){
   $('fbtxt').innerHTML=`<b>Bonne réponse&nbsp;!</b> ${esc(a.nom)}`+(carac(a)?`<br><span class="mute">${esc(carac(a))}</span>`:'')+cr;$('fb').className='fb show ok';$('next').textContent='Suivant →';
   const i=Q.i;Q.auto=setTimeout(()=>{if(Q.on&&Q.answered&&Q.i===i){Q.i++;show()}},1800);return}
  const txt=Q.mode==='otan'?`<b>${esc(a.code)}</b> = <b>${esc(a.surnom)}</b>`:`<b>${esc(a.nom)}</b>`+(a.constructeur?` · ${esc(a.constructeur)}`:'');
- $('fbtxt').innerHTML=(ok?'<b>Bonne réponse&nbsp;!</b> ':Q.over?`<b>Fin de la série (${Q.score}).</b> C'était `:'<b>Raté.</b> C\'était ')+txt+(Q.mode!=='otan'&&carac(a)?`<br><span class="mute">${esc(carac(a))}</span>`:'')+(a.infos&&Q.mode!=='otan'?`<br><span class="mute">${esc(a.infos)}</span>`:'')+cr;
+ $('fbtxt').innerHTML=(ok?'<b>Bonne réponse&nbsp;!</b> ':Q.over?`<b>Fin de la série (${Q.score}).</b> C'était `:temps?'<b>Temps écoulé.</b> C\'était ':'<b>Raté.</b> C\'était ')+txt+(Q.mode!=='otan'&&carac(a)?`<br><span class="mute">${esc(carac(a))}</span>`:'')+(a.infos&&Q.mode!=='otan'?`<br><span class="mute">${esc(a.infos)}</span>`:'')+cr;
  $('fb').className='fb show '+(ok?'ok':'ko');$('next').hidden=false;$('next').textContent=Q.over||Q.i+1>=Q.list.length?'Voir le résultat':'Suivant →';$('next').focus();
 }
 $('choices').onclick=e=>{const b=e.target.closest('.choice');if(!b)return;const o=Q.opts[+b.dataset.k];answer(o.id===Q.cur.id,o)};
@@ -680,14 +716,14 @@ $('bad').onclick=async()=>{const p=Q.photo;if(!Q.on||!p)return;
   if(Q.pool.length<1){finish();return}
   Q.list=Q.list.map((x,k)=>k>=Q.i&&x.id===id?tirage(Q.pool):x);show()}};
 $('qimg').onerror=()=>{const p=Q.photo;if(!Q.on||!p)return;failed.add(p.u);const n=pickPhoto(Q.cur);if(n&&n.u!==p.u){Q.photo=n;$('qimg').src=n.u}};
-$('quit').onclick=()=>{Q.on=false;go('jouer')};
+$('quit').onclick=()=>{Q.on=false;flashStop();go('jouer')};
 document.addEventListener('keydown',e=>{
  if(!$('quiz').classList.contains('on')||!Q.on)return;
- if(!Q.answered&&!Q.typed&&/^[1-4]$/.test(e.key)){const b=document.querySelector(`.choice[data-k="${e.key-1}"]`);b?.click()}
+ if(!Q.answered&&!Q.typed&&Q.phase!=='voir'&&/^[1-4]$/.test(e.key)){const b=document.querySelector(`.choice[data-k="${e.key-1}"]`);b?.click()}
  else if(Q.answered&&e.key==='Enter'&&$('fb').classList.contains('show')&&document.activeElement!==$('next')){e.preventDefault();$('next').click()}
 });
 function finish(){
- if(!Q.on)return;Q.on=false;const m=Q.mode,k=Q.key;
+ if(!Q.on)return;flashStop();Q.on=false;const m=Q.mode,k=Q.key;
  const total=m==='infini'?Q.score+1:Q.list.length;
  const pct=total?Math.round(Q.good/total*100):0;const val=m==='infini'?Q.score:pct;
  const best=store.get('best',{});const rec=best[k]==null||val>best[k];if(rec){best[k]=val;store.set('best',best)}
@@ -871,7 +907,7 @@ function setIco(id){try{localStorage.setItem('icone',id)}catch{}
  renderIcos();toast('Icône « '+ICOS[+id-1]+' » choisie')}
 $('icos').onclick=e=>{const b=e.target.closest('.ic');if(b)setIco(b.dataset.ic)};
 /* Mise à jour automatique : si le site en ligne a une version plus récente que celle en mémoire, on recharge une fois */
-const APPV='v20261220-0400';
+const APPV='v20261220-0600';
 (async()=>{try{if(location.protocol!=='https:')return;const r=await fetch(location.pathname+'?maj='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APPV='([^']+)'/);
  if(m&&m[1]!==APPV&&sessionStorage.getItem('majv')!==m[1]){sessionStorage.setItem('majv',m[1]);location.reload()}}catch{}})();
 function ask(q){return new Promise(r=>{$('cq').textContent=q;const d=$('confirm');d.showModal();$('cyes').onclick=()=>{d.close();r(true)};$('cno').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}
