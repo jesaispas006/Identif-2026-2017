@@ -66,8 +66,6 @@ textarea{min-height:80px;resize:vertical}
 .prog i{display:block;height:100%;background:var(--sky);transition:width .3s}
 .photo{position:relative;background:var(--dk);border-radius:16px;overflow:hidden;aspect-ratio:16/9;max-height:58vh;width:100%;display:grid;place-items:center}
 .photo img{width:100%;height:100%;object-fit:contain}
-#qimg.dif-difficile{filter:blur(2.5px)}
-#qimg.dif-extreme{filter:blur(3px) grayscale(1) contrast(.9)}
 #fsel{margin-top:14px;display:grid;gap:10px}
 #fsel label{display:grid;gap:4px;font-weight:600;font-size:15px}
 #fsel select{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:inherit}
@@ -284,7 +282,7 @@ dialog .in{padding:18px 20px}
    <div id="repw"><label class="f">Type de réponse</label>
    <div class="chips" id="reps"><button class="chip on" data-r="qcm">QCM · 4 propositions</button><button class="chip" data-r="saisie">Saisie libre</button></div></div>
    <div id="difw"><label class="f">Difficulté des photos</label>
-   <div class="chips" id="difs"><button class="chip" data-d="normal">Normal</button><button class="chip" data-d="difficile">Difficile · floutée</button><button class="chip" data-d="extreme">Extrême · floutée, noir et blanc, retournée</button></div></div>
+   <div class="chips" id="difs"><button class="chip" data-d="normal">Normal</button><button class="chip" data-d="difficile">Difficile · flou variable, parfois noir et blanc ou en miroir</button></div></div>
    <label class="f">Catégories</label>
    <div class="chips" id="cats"></div>
    <details id="adv"><summary>Options avancées : choisir les appareils<span id="advn"></span></summary>
@@ -579,10 +577,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 /* Accueil */
 if(['qcm','saisie','chrono'].includes(settings.mode)){settings.rep=settings.mode==='saisie'?'saisie':'qcm';settings.mode='normal'}
 if(!['normal','infini','flash','duel','carac','fiche','otan'].includes(settings.mode))settings.mode='normal';
-settings.rep=settings.rep==='saisie'?'saisie':'qcm';if(!['normal','difficile','extreme'].includes(settings.dif))settings.dif='normal';settings.excl=settings.excl||[];
+settings.rep=settings.rep==='saisie'?'saisie':'qcm';if(settings.dif==='extreme')settings.dif='difficile';if(!['normal','difficile'].includes(settings.dif))settings.dif='normal';settings.excl=settings.excl||[];
 const MODES={qcm:'Normal · QCM',saisie:'Normal · Saisie libre',flash:'Flash · QCM','flash-saisie':'Flash · Saisie libre',duel:'Duel des sosies',carac:'Caractéristiques',fiche:'Décris l\'appareil',infini:'Infini · QCM','infini-saisie':'Infini · Saisie libre',otan:'Code OTAN · QCM','otan-saisie':'Code OTAN · Saisie libre'};
 const recKey=(m,typed,dif)=>(m==='duel'?'duel':m==='carac'?'carac':m==='fiche'?'fiche':m==='flash'?(typed?'flash-saisie':'flash'):m==='otan'?(typed?'otan-saisie':'otan'):m==='infini'?(typed?'infini-saisie':'infini'):(typed?'saisie':'qcm'))+(dif&&dif!=='normal'?'@'+dif:'');
-const DIFN={difficile:'Difficile',extreme:'Extrême'};
+const DIFN={difficile:'Difficile',extreme:'Extrême (ancien)'};
 const modeLabel=k=>{const [b,d]=String(k).split('@');return MODES[b]?MODES[b]+(d?' · '+(DIFN[d]||d):''):''};
 const fmt=(k,v)=>k.startsWith('infini')?v+' d\'affilée':v+' %';
 const inCats=a=>(!settings.cats.length||settings.cats.includes(a.categorie||'Autre'))&&!settings.excl.includes(a.id);
@@ -762,9 +760,11 @@ function flashRep(){
  if(nx){const ph=pickPhoto(nx);Q.pre={i:j,id:nx.id,photo:ph};if(ph){const im=new Image();im.referrerPolicy='no-referrer';im.src=ph.u}}
 }
 /* Difficulté des photos : floutée (difficile) ; floutée, noir et blanc et retournée (extrême). La photo redevient nette après la réponse. */
-function difApply(){const im=$('qimg');im.className='';im.style.transform='';if(Q.dif==='difficile')im.className='dif-difficile';
- else if(Q.dif==='extreme'){im.className='dif-extreme';im.style.transform=['scaleX(-1)','rotate(180deg)','scaleY(-1)','rotate(180deg) scaleX(-1)'][Math.random()*4|0]}}
-function difClear(){const im=$('qimg');im.className='';im.style.transform=''}
+function difApply(){const im=$('qimg');im.style.filter='';im.style.transform='';if(Q.dif!=='difficile')return;
+ /* flou aléatoire, proportionnel à la taille d'affichage : de léger à fort (≈ 0,6 % à 1,4 % de la largeur) */
+ const w=$('qphoto').clientWidth||600,b=(w*(0.006+Math.random()*0.008)).toFixed(1);
+ im.style.filter=`blur(${b}px)`+(Math.random()<.5?' grayscale(1)':'');if(Math.random()<.5)im.style.transform='scaleX(-1)'}
+function difClear(){const im=$('qimg');im.style.filter='';im.style.transform=''}
 /* Mode « Décris l'appareil » : on donne le nom, il faut retrouver chaque caractéristique */
 const FQ=[['role','Type d\'hélicoptère'],['mot','Moteurs'],['ailes','Position des ailes'],['forme','Forme des ailes'],['can','Plans canards'],['bout','Bout d\'aile'],['stab','Stab'],['der','Dérives'],['ea','Entrées d\'air'],['train','Train'],['anti','Anticouple'],['emp','Stab en H']];
 const FBOOL={can:'Pas de plans canards',bout:'Rien de particulier',emp:'Pas de stab en H'};
@@ -1041,7 +1041,7 @@ function setIco(id){try{localStorage.setItem('icone',id)}catch{}
  renderIcos();toast('Icône « '+ICOS[+id-1]+' » choisie')}
 $('icos').onclick=e=>{const b=e.target.closest('.ic');if(b)setIco(b.dataset.ic)};
 /* Mise à jour automatique : si le site en ligne a une version plus récente que celle en mémoire, on recharge une fois */
-const APPV='v20261221-0100';
+const APPV='v20261221-0200';
 (async()=>{try{if(location.protocol!=='https:')return;const r=await fetch(location.pathname+'?maj='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APPV='([^']+)'/);
  if(m&&m[1]!==APPV&&sessionStorage.getItem('majv')!==m[1]){sessionStorage.setItem('majv',m[1]);location.reload()}}catch{}})();
 function ask(q){return new Promise(r=>{$('cq').textContent=q;const d=$('confirm');d.showModal();$('cyes').onclick=()=>{d.close();r(true)};$('cno').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}
