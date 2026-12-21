@@ -66,6 +66,13 @@ textarea{min-height:80px;resize:vertical}
 .prog i{display:block;height:100%;background:var(--sky);transition:width .3s}
 .photo{position:relative;background:var(--dk);border-radius:16px;overflow:hidden;aspect-ratio:16/9;max-height:58vh;width:100%;display:grid;place-items:center}
 .photo img{width:100%;height:100%;object-fit:contain}
+#qimg.dif-difficile{filter:blur(2.5px)}
+#qimg.dif-extreme{filter:blur(3px) grayscale(1) contrast(.9)}
+#fsel{margin-top:14px;display:grid;gap:10px}
+#fsel label{display:grid;gap:4px;font-weight:600;font-size:15px}
+#fsel select{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:inherit}
+#fsel select.good{border-color:var(--ok)}#fsel select.bad{border-color:var(--red)}
+#fsel .fsol{font-size:14px;color:var(--ok);font-weight:700}
 #csel{margin-top:14px}#cselq{width:100%;margin-bottom:10px}
 .cgrid{display:flex;flex-wrap:wrap;gap:8px;max-height:46vh;overflow:auto;padding:2px}
 .cgrid h4{width:100%;margin:8px 0 0;font-size:14px;opacity:.75}
@@ -271,10 +278,13 @@ dialog .in{padding:18px 20px}
     <button class="mode" data-mode="flash"><b>Flash</b><small>7 s pour regarder la photo, puis 7 s pour répondre</small></button>
     <button class="mode" data-mode="duel"><b>Duel des sosies</b><small>Deux appareils qui se ressemblent : lequel est sur la photo ?</small></button>
     <button class="mode" data-mode="carac"><b>Caractéristiques</b><small>Quelques caractéristiques : trouve tous les appareils qui les ont</small></button>
+    <button class="mode" data-mode="fiche"><b>Décris l'appareil</b><small>On te donne un nom : retrouve ses caractéristiques</small></button>
     <button class="mode" data-mode="otan"><b>Code OTAN</b><small>Code OTAN → nom, et inversement</small></button>
    </div>
    <div id="repw"><label class="f">Type de réponse</label>
    <div class="chips" id="reps"><button class="chip on" data-r="qcm">QCM · 4 propositions</button><button class="chip" data-r="saisie">Saisie libre</button></div></div>
+   <div id="difw"><label class="f">Difficulté des photos</label>
+   <div class="chips" id="difs"><button class="chip" data-d="normal">Normal</button><button class="chip" data-d="difficile">Difficile · floutée</button><button class="chip" data-d="extreme">Extrême · floutée, noir et blanc, retournée</button></div></div>
    <label class="f">Catégories</label>
    <div class="chips" id="cats"></div>
    <details id="adv"><summary>Options avancées : choisir les appareils<span id="advn"></span></summary>
@@ -310,6 +320,7 @@ dialog .in{padding:18px 20px}
  <div class="photo" id="qphoto"><img id="qimg" alt="Appareil à identifier"><span class="cat" id="qcat"></span><span class="flashc" id="flashc" hidden></span><button type="button" class="badph" id="bad">Mauvaise photo</button></div>
  <div class="prompt" id="qtext" hidden></div>
  <div class="choices" id="choices"></div>
+ <form id="fsel" hidden></form>
  <div id="csel" hidden><input type="search" id="cselq" placeholder="Filtrer les appareils…" aria-label="Filtrer"><div class="cgrid" id="cgrid"></div>
   <p style="display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:10px"><span class="mute" id="cseln">0 sélectionné</span><button class="btn blue" id="cok">Valider</button></p></div>
  <form class="typed" id="typed" hidden>
@@ -567,13 +578,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 
 /* Accueil */
 if(['qcm','saisie','chrono'].includes(settings.mode)){settings.rep=settings.mode==='saisie'?'saisie':'qcm';settings.mode='normal'}
-if(!['normal','infini','flash','duel','carac','otan'].includes(settings.mode))settings.mode='normal';
-settings.rep=settings.rep==='saisie'?'saisie':'qcm';settings.excl=settings.excl||[];
-const MODES={qcm:'Normal · QCM',saisie:'Normal · Saisie libre',flash:'Flash · QCM','flash-saisie':'Flash · Saisie libre',duel:'Duel des sosies',carac:'Caractéristiques',infini:'Infini · QCM','infini-saisie':'Infini · Saisie libre',otan:'Code OTAN · QCM','otan-saisie':'Code OTAN · Saisie libre'};
-const recKey=(m,typed)=>m==='duel'?'duel':m==='carac'?'carac':m==='flash'?(typed?'flash-saisie':'flash'):m==='otan'?(typed?'otan-saisie':'otan'):m==='infini'?(typed?'infini-saisie':'infini'):(typed?'saisie':'qcm');
+if(!['normal','infini','flash','duel','carac','fiche','otan'].includes(settings.mode))settings.mode='normal';
+settings.rep=settings.rep==='saisie'?'saisie':'qcm';if(!['normal','difficile','extreme'].includes(settings.dif))settings.dif='normal';settings.excl=settings.excl||[];
+const MODES={qcm:'Normal · QCM',saisie:'Normal · Saisie libre',flash:'Flash · QCM','flash-saisie':'Flash · Saisie libre',duel:'Duel des sosies',carac:'Caractéristiques',fiche:'Décris l\'appareil',infini:'Infini · QCM','infini-saisie':'Infini · Saisie libre',otan:'Code OTAN · QCM','otan-saisie':'Code OTAN · Saisie libre'};
+const recKey=(m,typed,dif)=>(m==='duel'?'duel':m==='carac'?'carac':m==='fiche'?'fiche':m==='flash'?(typed?'flash-saisie':'flash'):m==='otan'?(typed?'otan-saisie':'otan'):m==='infini'?(typed?'infini-saisie':'infini'):(typed?'saisie':'qcm'))+(dif&&dif!=='normal'?'@'+dif:'');
+const DIFN={difficile:'Difficile',extreme:'Extrême'};
+const modeLabel=k=>{const [b,d]=String(k).split('@');return MODES[b]?MODES[b]+(d?' · '+(DIFN[d]||d):''):''};
 const fmt=(k,v)=>k.startsWith('infini')?v+' d\'affilée':v+' %';
 const inCats=a=>(!settings.cats.length||settings.cats.includes(a.categorie||'Autre'))&&!settings.excl.includes(a.id);
-const pool=()=>all.filter(a=>inCats(a)&&(settings.mode==='otan'?(a.code&&a.surnom):settings.mode==='flash'?hasPic(a):settings.mode==='carac'?feats(a).length>0:settings.mode==='duel'?(hasPic(a)&&SOSIES[a.id]&&[...SOSIES[a.id]].some(i=>all.some(x=>x.id===i))):(!settings.photo||hasPic(a))));
+const pool=()=>all.filter(a=>inCats(a)&&(settings.mode==='otan'?(a.code&&a.surnom):settings.mode==='flash'?hasPic(a):settings.mode==='carac'?feats(a).length>0:settings.mode==='fiche'?ficheQs(a).length>=2:settings.mode==='duel'?(hasPic(a)&&SOSIES[a.id]&&[...SOSIES[a.id]].some(i=>all.some(x=>x.id===i))):(!settings.photo||hasPic(a))));
 function renderHome(){
  const cats=catsOf(all);settings.cats=settings.cats.filter(c=>cats.includes(c));
  $('cats').innerHTML=`<button class="chip ${settings.cats.length?'':'on'}" data-c="">Toutes</button>`+cats.map(c=>`<button class="chip ${settings.cats.includes(c)?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
@@ -581,22 +594,23 @@ function renderHome(){
  document.querySelectorAll('#reps .chip').forEach(b=>b.classList.toggle('on',b.dataset.r===settings.rep));
  document.querySelectorAll('#nbs .chip').forEach(b=>b.classList.toggle('on',+b.dataset.n===settings.n));
  const otan=settings.mode==='otan';
- $('nbw').hidden=settings.mode==='infini';$('photow').hidden=otan||settings.mode==='flash'||settings.mode==='duel';$('repw').hidden=settings.mode==='duel'||settings.mode==='carac';$('photow').hidden=$('photow').hidden||settings.mode==='carac';
+ $('nbw').hidden=settings.mode==='infini';$('photow').hidden=otan||settings.mode==='flash'||settings.mode==='duel';$('repw').hidden=settings.mode==='duel'||settings.mode==='carac';$('photow').hidden=$('photow').hidden||settings.mode==='carac'||settings.mode==='fiche';$('repw').hidden=$('repw').hidden||settings.mode==='fiche';
+ $('difw').hidden=!['normal','infini','flash','duel'].includes(settings.mode);document.querySelectorAll('#difs .chip').forEach(b=>b.classList.toggle('on',b.dataset.d===settings.dif));
  const ex=settings.excl.filter(id=>all.some(a=>a.id===id)).length;
  $('advn').textContent=ex?` · ${ex} exclu${ex>1?'s':''}`:'';
  const p=pool().length,tot=all.filter(inCats).length;document.querySelector('#nbs [data-n="0"]').textContent=p+' questions';$('photo').checked=settings.photo;
  $('pool').textContent=otan?(p<4?`Il faut au moins 4 appareils avec un code et un nom : ${p} dans la sélection.`:`${p} appareils avec un code OTAN et un nom dans la sélection.`)
-  :(p<4?`Il faut au moins 4 appareils pour jouer : ${p} dans la sélection. `:`${p} appareils dans la sélection. `)+(settings.photo&&p<tot?`${tot-p} n'ont pas encore de photo : ajoutez-les dans « Mes avions ».`:'');
+  :(p<4?`Il faut au moins 4 appareils pour jouer : ${p} dans la sélection. `:`${p} appareils dans la sélection. `)+(['carac','fiche'].includes(settings.mode)?(p<tot?`(${tot-p} n'ont pas assez de caractéristiques renseignées.)`:''):settings.mode==='duel'?'':(settings.photo||settings.mode==='flash')&&p<tot?`${tot-p} n'ont pas encore de photo : ajoutez-les dans « Mes avions ».`:'');
  $('start').disabled=p<4;
- const best=store.get('best',{}),hist=store.get('hist',[]).filter(h=>MODES[h.m]);
- const rows=Object.keys(MODES).map(m=>[MODES[m],best[m]!=null?fmt(m,best[m]):'—']);
- hist.slice(-4).reverse().forEach(h=>rows.push([MODES[h.m],fmt(h.m,h.s),new Date(h.d).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})]));
- const nm=Object.keys(MODES).length;
+ const best=store.get('best',{}),hist=store.get('hist',[]).filter(h=>modeLabel(h.m));
+ const rows=Object.keys(MODES).map(m=>[MODES[m],best[m]!=null?fmt(m,best[m]):'—']).concat(Object.keys(best).filter(k=>k.includes('@')&&modeLabel(k)).sort().map(k=>[modeLabel(k),fmt(k,best[k])]));
+ const nm=rows.length;hist.slice(-4).reverse().forEach(h=>rows.push([modeLabel(h.m),fmt(h.m,h.s),new Date(h.d).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})]));
  $('board').innerHTML=rows.map((r,i)=>`<div class="row"><span>${i<nm?'★':r[2]}</span><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join('')+(hist.length?'':'<p style="color:#9aabc2;margin:8px 0 0">Aucune partie pour l\'instant.</p>');
  store.set('settings',settings);
 }
 $('modes').onclick=e=>{const b=e.target.closest('.mode');if(b){settings.mode=b.dataset.mode;renderHome()}};
 $('reps').onclick=e=>{const b=e.target.closest('.chip');if(b){settings.rep=b.dataset.r;renderHome()}};
+$('difs').onclick=e=>{const b=e.target.closest('.chip');if(b){settings.dif=b.dataset.d;renderHome()}};
 $('nbs').onclick=e=>{const b=e.target.closest('.chip');if(b){settings.n=+b.dataset.n;renderHome()}};
 $('cats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.dataset.c;
  if(!c)settings.cats=[];else settings.cats=settings.cats.includes(c)?settings.cats.filter(x=>x!==c):[...settings.cats,c];renderHome();renderAdv()};
@@ -655,19 +669,21 @@ function tirageCarac(p){
  const a=tirage(p);return{a,fs:feats(a),rep:[a]}}
 function startQuiz(){
  const p=shuffle(pool());if(p.length<4)return;const m=settings.mode;
- Object.assign(Q,{on:true,mode:m,typed:m!=='duel'&&m!=='carac'&&settings.rep==='saisie',list:Array.from({length:m==='infini'?1:(settings.n||p.length)},()=>tirage(p)),i:0,score:0,good:0,miss:[],answered:false,over:false,pool:p,names:m==='otan'?all.filter(a=>a.code&&a.surnom):all});
- Q.key=recKey(m,Q.typed);buildAcc();
+ Object.assign(Q,{on:true,mode:m,dif:['normal','infini','flash','duel'].includes(m)?settings.dif:'normal',typed:m!=='duel'&&m!=='carac'&&m!=='fiche'&&settings.rep==='saisie',list:Array.from({length:m==='infini'?1:(settings.n||p.length)},()=>tirage(p)),i:0,score:0,good:0,miss:[],answered:false,over:false,pool:p,names:m==='otan'?all.filter(a=>a.code&&a.surnom):all});
+ Q.key=recKey(m,Q.typed,Q.dif);buildAcc();
  go('quiz');Q.on=true;show();
 }
 $('start').onclick=startQuiz;$('photo').onchange=e=>{settings.photo=e.target.checked;renderHome()};$('again').onclick=startQuiz;
 function show(){
  if(Q.mode==='infini'&&Q.i>=Q.list.length){Q.list.push(tirage(Q.pool));}
  $('csel').hidden=Q.mode!=='carac';
+ $('fsel').hidden=Q.mode!=='fiche';
  if(Q.mode==='carac')return showCarac();
+ if(Q.mode==='fiche')return showFiche();
  const a=Q.list[Q.i];Q.cur=a;Q.answered=false;const otan=Q.mode==='otan';
  $('qphoto').hidden=otan;$('qtext').hidden=!otan;
  clearTimeout(Q.auto);flashStop();
- if(!otan){Q.photo=Q.pre&&Q.pre.i===Q.i&&Q.pre.id===a.id&&Q.pre.photo?Q.pre.photo:pickPhoto(a);Q.pre=null;$('qimg').src=Q.photo?.u||ph(a);$('qcat').textContent=a.categorie||'';$('bad').hidden=!Q.photo}
+ if(!otan){Q.photo=Q.pre&&Q.pre.i===Q.i&&Q.pre.id===a.id&&Q.pre.photo?Q.pre.photo:pickPhoto(a);Q.pre=null;difApply();$('qimg').src=Q.photo?.u||ph(a);$('qcat').textContent=a.categorie||'';$('bad').hidden=!Q.photo}
  $('qnum').textContent=Q.mode==='infini'?`Série : ${Q.score}`:`${Q.i+1} / ${Q.list.length}`;
  $('progbar').parentNode.hidden=Q.mode==='infini';
  $('progbar').style.width=Q.i/Q.list.length*100+'%';
@@ -745,6 +761,35 @@ function flashRep(){
  const j=Q.i+1,nx=Q.list[j];
  if(nx){const ph=pickPhoto(nx);Q.pre={i:j,id:nx.id,photo:ph};if(ph){const im=new Image();im.referrerPolicy='no-referrer';im.src=ph.u}}
 }
+/* Difficulté des photos : floutée (difficile) ; floutée, noir et blanc et retournée (extrême). La photo redevient nette après la réponse. */
+function difApply(){const im=$('qimg');im.className='';im.style.transform='';if(Q.dif==='difficile')im.className='dif-difficile';
+ else if(Q.dif==='extreme'){im.className='dif-extreme';im.style.transform=['scaleX(-1)','rotate(180deg)','scaleY(-1)','rotate(180deg) scaleX(-1)'][Math.random()*4|0]}}
+function difClear(){const im=$('qimg');im.className='';im.style.transform=''}
+/* Mode « Décris l'appareil » : on donne le nom, il faut retrouver chaque caractéristique */
+const FQ=[['role','Type d\'hélicoptère'],['mot','Moteurs'],['ailes','Position des ailes'],['forme','Forme des ailes'],['can','Plans canards'],['bout','Bout d\'aile'],['stab','Stab'],['der','Dérives'],['ea','Entrées d\'air'],['train','Train'],['anti','Anticouple'],['emp','Stab en H']];
+const FBOOL={can:'Pas de plans canards',bout:'Rien de particulier',emp:'Pas de stab en H'};
+const fixed=a=>a.categorie==='Hélicoptères'?['emp']:(a.moteurs||a.formeAiles)&&a.categorie!=='Drones'?['can','bout']:[];
+function ficheQs(a){const f=feats(a),out=[];
+ for(const [k,lab] of FQ){const x=f.find(y=>y.k===k);if(x)out.push({k,lab,v:x.v,l:x.l});else if(fixed(a).includes(k))out.push({k,lab,v:'non',l:FBOOL[k]})}
+ return out}
+function ficheOpts(k,cat){const m=new Map();for(const b of all){if(b.categorie!==cat)continue;const x=feats(b).find(y=>y.k===k);if(x)m.set(x.v,x.l)}
+ if(FBOOL[k])m.set('non',FBOOL[k]);return[...m].sort((x,y)=>x[1].localeCompare(y[1],'fr',{numeric:true}))}
+function showFiche(){
+ clearTimeout(Q.auto);Q.answered=false;const a=Q.list[Q.i];Q.cur=a;Q.fq=ficheQs(a);
+ $('qphoto').hidden=true;$('qtext').hidden=false;$('choices').hidden=true;$('typed').hidden=true;$('fb').className='fb';
+ $('qnum').textContent=`${Q.i+1} / ${Q.list.length}`;$('progbar').parentNode.hidden=false;$('progbar').style.width=Q.i/Q.list.length*100+'%';
+ $('qscore').textContent=Q.score+' pt'+(Q.score>1?'s':'');
+ $('qtext').innerHTML=`<small>Décris cet appareil</small><b>${esc(a.nom)}</b><small>${esc(a.categorie||'')}</small>`;
+ $('fsel').innerHTML=Q.fq.map((q,i)=>`<label>${esc(q.lab)}<select data-i="${i}"><option value="">— choisis —</option>${ficheOpts(q.k,a.categorie).map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select><span class="fsol" hidden></span></label>`).join('')
+  +`<p style="display:flex;justify-content:flex-end;margin:4px 0 0"><button class="btn blue" id="fok">Valider</button></p>`;
+}
+$('fsel').onsubmit=e=>{e.preventDefault();if(Q.answered||Q.mode!=='fiche')return;Q.answered=true;
+ let n=0;const err=[];$('fsel').querySelectorAll('select').forEach(sel=>{const q=Q.fq[+sel.dataset.i],ok=sel.value===q.v;if(ok)n++;else err.push({lab:q.lab,l:q.l,vous:sel.value?sel.selectedOptions[0].textContent:'rien'});
+  sel.classList.add(ok?'good':'bad');sel.disabled=true;const sp=sel.nextElementSibling;if(!ok){sp.hidden=false;sp.textContent='✓ '+q.l}});
+ const ok=n===Q.fq.length;if(ok){Q.good++;Q.score++}else Q.miss.push({a:Q.cur,err});
+ $('qscore').textContent=Q.score+' pt'+(Q.score>1?'s':'');$('fok').disabled=true;
+ $('fbtxt').innerHTML=(ok?'<b>Sans faute&nbsp;!</b> ':`<b>${n} / ${Q.fq.length} bonnes.</b> `)+(ok?'':'Les bonnes réponses sont en vert sous chaque case.');
+ $('fb').className='fb show '+(ok?'ok':'ko');$('next').hidden=false;$('next').textContent=Q.i+1>=Q.list.length?'Voir le résultat':'Suivant →';$('next').focus()};
 function showCarac(){
  clearTimeout(Q.auto);Q.answered=false;Q.cq=tirageCarac(Q.pool);Q.cur=Q.cq.a;Q.csel=new Set();
  $('qphoto').hidden=true;$('qtext').hidden=false;$('choices').hidden=true;$('typed').hidden=true;$('fb').className='fb';
@@ -773,7 +818,7 @@ $('cok').onclick=()=>{if(Q.answered||Q.mode!=='carac')return;
   +(oubli.length?`<br><span class="mute">Oubliés : ${esc(nm(oubli))}</span>`:'')+(trop.length?`<br><span class="mute">En trop : ${esc(nm(trop))}</span>`:'');
  $('fb').className='fb show '+(ok?'ok':'ko');$('next').hidden=false;$('next').textContent=Q.i+1>=Q.list.length?'Voir le résultat':'Suivant →';$('next').focus()};
 function answer(ok,picked){
- if(Q.answered||!Q.on)return;Q.answered=true;const a=Q.cur;
+ if(Q.answered||!Q.on)return;Q.answered=true;const a=Q.cur;difClear();
  const temps=Q.timeout;Q.timeout=false;if(Q.mode==='flash'){flashStop();$('typed').hidden=!Q.typed;$('choices').hidden=Q.typed}
  if(Q.mode!=='otan'){const st=store.get('perf',{});const s=st[a.id]||{n:0,ok:0,nom:a.nom};s.n++;if(ok)s.ok++;s.nom=a.nom;st[a.id]=s;store.set('perf',st)}
  if(ok){Q.good++;Q.score++}else Q.miss.push({a,picked,dir:Q.dir,photo:Q.photo,typed:Q.typed?$('answer').value.trim():''});
@@ -805,7 +850,7 @@ $('bad').onclick=async()=>{const p=Q.photo;if(!Q.on||!p)return;
   if(Q.pool.length<1){finish();return}
   Q.list=Q.list.map((x,k)=>k>=Q.i&&x.id===id?tirage(Q.pool):x);show()}};
 $('qimg').onerror=()=>{const p=Q.photo;if(!Q.on||!p)return;failed.add(p.u);const n=pickPhoto(Q.cur);if(n&&n.u!==p.u){Q.photo=n;$('qimg').src=n.u}};
-$('quit').onclick=()=>{Q.on=false;flashStop();go('jouer')};
+$('quit').onclick=()=>{Q.on=false;flashStop();difClear();go('jouer')};
 document.addEventListener('keydown',e=>{
  if(!$('quiz').classList.contains('on')||!Q.on)return;
  if(!Q.answered&&!Q.typed&&Q.phase!=='voir'&&/^[1-4]$/.test(e.key)){const b=document.querySelector(`.choice[data-k="${e.key-1}"]`);b?.click()}
@@ -817,14 +862,14 @@ function finish(){
  const pct=total?Math.round(Q.good/total*100):0;const val=m==='infini'?Q.score:pct;
  const best=store.get('best',{});const rec=best[k]==null||val>best[k];if(rec){best[k]=val;store.set('best',best)}
  const hist=store.get('hist',[]);hist.push({m:k,s:val,d:Date.now(),g:Q.good,t:total});store.set('hist',hist.slice(-200));
- $('rmode').textContent=MODES[k];
+ $('rmode').textContent=modeLabel(k);
  $('rscore').textContent=m==='infini'?Q.score:pct+' %';
  const pl=n=>n>1?'s':'';
  $('rmsg').textContent=m==='infini'?`bonne${pl(Q.score)} réponse${pl(Q.score)} d'affilée`
   :(pct===100?'Sans faute, commandant !':pct>=70?'Bel atterrissage !':pct>=40?'Quelques turbulences…':'Retour à l\'école de pilotage !')+` (${Q.good}/${total})`;
  $('rbest').textContent=rec?'Nouveau record !':`Record : ${fmt(k,best[k])}`;
  $('missh').hidden=!Q.miss.length;
- $('miss').innerHTML=Q.miss.map(x=>m==='carac'?`<div><p><b>${esc(x.carac.fs.map(f=>f.l).join(' · '))}</b><br>Réponse : ${esc(x.carac.rep.map(a=>a.nom).join(', '))}<br><span class="mute">Vous : ${esc(x.sel.map(i=>all.find(a=>a.id===i)?.nom||i).join(', ')||'rien')}</span></p></div>`:m==='otan'
+ $('miss').innerHTML=Q.miss.map(x=>m==='fiche'?`<div><p><b>${esc(x.a.nom)}</b>${x.err.map(e=>`<br><span class="mute">${esc(e.lab)} : ${esc(e.l)} (vous : ${esc(e.vous)})</span>`).join('')}</p></div>`:m==='carac'?`<div><p><b>${esc(x.carac.fs.map(f=>f.l).join(' · '))}</b><br>Réponse : ${esc(x.carac.rep.map(a=>a.nom).join(', '))}<br><span class="mute">Vous : ${esc(x.sel.map(i=>all.find(a=>a.id===i)?.nom||i).join(', ')||'rien')}</span></p></div>`:m==='otan'
   ?`<div><p><b>${esc(x.a.code)}</b> = <b>${esc(x.a.surnom)}</b>${x.picked?`<br><span class="mute">Vous : ${esc(x.dir==='code'?x.picked.code:x.picked.surnom)}</span>`:x.typed?`<br><span class="mute">Vous : ${esc(x.typed)}</span>`:''}</p></div>`
   :`<div><img src="${esc(x.photo?.u||cover(x.a))}" alt=""><p><b>${esc(x.a.nom)}</b>${x.picked?`<br><span class="mute">Vous : ${esc(x.picked.nom)}</span>`:''}</p></div>`).join('');
  go('result');
@@ -996,7 +1041,7 @@ function setIco(id){try{localStorage.setItem('icone',id)}catch{}
  renderIcos();toast('Icône « '+ICOS[+id-1]+' » choisie')}
 $('icos').onclick=e=>{const b=e.target.closest('.ic');if(b)setIco(b.dataset.ic)};
 /* Mise à jour automatique : si le site en ligne a une version plus récente que celle en mémoire, on recharge une fois */
-const APPV='v20261220-0900';
+const APPV='v20261221-0100';
 (async()=>{try{if(location.protocol!=='https:')return;const r=await fetch(location.pathname+'?maj='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APPV='([^']+)'/);
  if(m&&m[1]!==APPV&&sessionStorage.getItem('majv')!==m[1]){sessionStorage.setItem('majv',m[1]);location.reload()}}catch{}})();
 function ask(q){return new Promise(r=>{$('cq').textContent=q;const d=$('confirm');d.showModal();$('cyes').onclick=()=>{d.close();r(true)};$('cno').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}
