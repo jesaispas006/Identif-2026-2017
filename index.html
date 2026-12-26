@@ -1067,19 +1067,20 @@ function setIco(id){try{localStorage.setItem('icone',id)}catch{}
  renderIcos();toast('Icône « '+ICOS[+id-1]+' » choisie')}
 $('icos').onclick=e=>{const b=e.target.closest('.ic');if(b)setIco(b.dataset.ic)};
 /* Mise à jour automatique : si le site en ligne a une version plus récente que celle en mémoire, on recharge une fois */
-const APPV='v20261226-0100';
+const APPV='v20261226-0200';
 (async()=>{try{if(location.protocol!=='https:')return;const r=await fetch(location.pathname+'?maj='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APPV='([^']+)'/);
  if(m&&m[1]!==APPV&&sessionStorage.getItem('majv')!==m[1]){sessionStorage.setItem('majv',m[1]);location.reload()}}catch{}})();
 function ask(q){return new Promise(r=>{$('cq').textContent=q;const d=$('confirm');d.showModal();$('cyes').onclick=()=>{d.close();r(true)};$('cno').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}
 $('exp').onclick=()=>{
  if(!mine.length&&!banned.size)return toast('Rien à sauvegarder pour l\'instant.');
- const u=URL.createObjectURL(new Blob([JSON.stringify({avions:mine,bannies:[...banned]})],{type:'application/json'}));const l=document.createElement('a');
+ const u=URL.createObjectURL(new Blob([JSON.stringify({avions:mine,bannies:[...banned],dossiers:dossiers()})],{type:'application/json'}));const l=document.createElement('a');
  l.href=u;l.download='quiz-avions-mes-donnees-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
  const n=mine.reduce((s,a)=>s+imgsOf(a).length,0);toast(`Fichier téléchargé : ${mine.length} appareil(s), ${n} photo(s) à toi, ${banned.size} photo(s) retirée(s)`)};
 $('imp').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{const d=JSON.parse(await f.text());const arr=(Array.isArray(d)?d:Array.isArray(d?.avions)?d.avions:[]).filter(a=>a&&a.nom);
   if(Array.isArray(d?.bannies)){d.bannies.forEach(u=>banned.add(u));store.set('bannies',[...banned])}
+  if(Array.isArray(d?.dossiers)){const ds=dossiers();d.dossiers.forEach(x=>{if(!x?.nom||!Array.isArray(x.ids))return;const i=ds.findIndex(y=>y.nom.toLowerCase()===String(x.nom).toLowerCase());if(i>=0)ds[i]={nom:ds[i].nom,ids:x.ids};else ds.push({nom:String(x.nom).slice(0,40),ids:x.ids})});store.set('dossiers',ds)}
   for(const a of arr){const id=String(a.id||'u-'+Math.random().toString(36).slice(2)),old=mine.find(x=>x.id===id);
    await DB.put({...a,id,demo:false,image:'',images:[...new Set([...(old?imgsOf(old):[]),...imgsOf(a)])]})}
   mine=await DB.all();rebuild();renderList();toast(`${arr.length} avion(s) importé(s)`)}catch{toast('Fichier illisible.')}
