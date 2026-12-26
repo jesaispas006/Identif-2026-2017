@@ -66,6 +66,8 @@ textarea{min-height:80px;resize:vertical}
 .prog i{display:block;height:100%;background:var(--sky);transition:width .3s}
 .photo{position:relative;background:var(--dk);border-radius:16px;overflow:hidden;aspect-ratio:16/9;max-height:58vh;width:100%;display:grid;place-items:center}
 .photo img{width:100%;height:100%;object-fit:contain}
+#dos{flex:1;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:inherit}
+.dosbar{flex-wrap:wrap}.dosbar input{flex:1 1 180px}
 #fsel{margin-top:14px;display:grid;gap:10px}
 #fsel label{display:grid;gap:4px;font-weight:600;font-size:15px}
 #fsel select{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:inherit}
@@ -285,8 +287,12 @@ dialog .in{padding:18px 20px}
    <div class="chips" id="difs"><button class="chip" data-d="normal">Normal</button><button class="chip" data-d="difficile">Difficile · flou variable, parfois noir et blanc ou en miroir</button></div></div>
    <label class="f">Catégories</label>
    <div class="chips" id="cats"></div>
+   <label class="f" for="dos">Dossier d'appareils</label>
+   <div class="tools"><select id="dos" aria-label="Dossier d'appareils"></select></div>
    <details id="adv"><summary>Options avancées : choisir les appareils<span id="advn"></span></summary>
     <div class="tools"><input type="search" id="advq" placeholder="Filtrer…" aria-label="Filtrer les appareils"><button type="button" class="btn small" id="advreset">Tout réinclure</button></div>
+    <div class="tools dosbar"><input type="text" id="dosnom" placeholder="Nom du dossier…" aria-label="Nom du dossier" maxlength="40"><button type="button" class="btn small blue" id="dossave">Enregistrer la sélection</button><button type="button" class="btn small" id="dosdel">Supprimer le dossier</button></div>
+    <p class="mute" style="font-size:13px;margin:0 0 10px">Coche les appareils, donne un nom puis « Enregistrer la sélection ». Avec le nom d'un dossier existant, il est mis à jour.</p>
     <div id="advlist"></div>
    </details>
    <div id="nbw"><label class="f">Nombre de questions</label>
@@ -594,7 +600,7 @@ function renderHome(){
  const otan=settings.mode==='otan';
  $('nbw').hidden=settings.mode==='infini';$('photow').hidden=otan||settings.mode==='flash'||settings.mode==='duel';$('repw').hidden=settings.mode==='duel'||settings.mode==='carac';$('photow').hidden=$('photow').hidden||settings.mode==='carac'||settings.mode==='fiche';$('repw').hidden=$('repw').hidden||settings.mode==='fiche';
  $('difw').hidden=!['normal','infini','flash','duel'].includes(settings.mode);document.querySelectorAll('#difs .chip').forEach(b=>b.classList.toggle('on',b.dataset.d===settings.dif));
- const ex=settings.excl.filter(id=>all.some(a=>a.id===id)).length;
+ renderDos();const ex=settings.excl.filter(id=>all.some(a=>a.id===id)).length;
  $('advn').textContent=ex?` · ${ex} exclu${ex>1?'s':''}`:'';
  const p=pool().length,tot=all.filter(inCats).length;document.querySelector('#nbs [data-n="0"]').textContent=p+' questions';$('photo').checked=settings.photo;
  $('pool').textContent=otan?(p<4?`Il faut au moins 4 appareils avec un code et un nom : ${p} dans la sélection.`:`${p} appareils avec un code OTAN et un nom dans la sélection.`)
@@ -633,6 +639,26 @@ $('advlist').onclick=e=>{const b=e.target.closest('[data-all],[data-none]');if(!
  const ids=all.filter(a=>(a.categorie||'Autre')===c&&(!q||norm(a.nom+' '+(a.code||'')+' '+(a.surnom||'')).includes(q))).map(a=>a.id);
  settings.excl=b.dataset.all!=null?settings.excl.filter(x=>!ids.includes(x)):[...new Set([...settings.excl,...ids])];renderHome();renderAdv()};
 $('advreset').onclick=()=>{settings.excl=[];renderHome();renderAdv()};
+/* Dossiers : listes d'appareils enregistrées (sur cet appareil) */
+const RUSSES=['mig-23-27-flogger','mig-29-fulcrum','mig-31-foxhound','su-17-20-22-fitter','su-24-fencer','su-25-frogfoot','su-27-30-33-35-flanker','su-57-felon'];
+function dossiers(){let d=store.get('dossiers',null);
+ if(!d&&all.length){d=[{nom:'Aéronefs 2026-2027',ids:all.filter(a=>!a.demo&&!String(a.id).startsWith('u-')).map(a=>a.id)},{nom:'Avions russes',ids:RUSSES.filter(i=>all.some(a=>a.id===i))}];store.set('dossiers',d)}
+ return d||[]}
+const inclus=()=>all.filter(a=>!settings.excl.includes(a.id)).map(a=>a.id);
+function dosActif(){const inc=new Set(inclus());if(settings.cats.length)return null;
+ return dossiers().find(d=>{const ids=d.ids.filter(i=>all.some(a=>a.id===i));return ids.length===inc.size&&ids.every(i=>inc.has(i))})||null}
+function renderDos(){const ds=dossiers(),act=dosActif();
+ $('dos').innerHTML=(act?'':'<option value="">— Sélection personnalisée —</option>')+ds.map((d,i)=>`<option value="${i}"${act&&d.nom===act.nom?' selected':''}>${esc(d.nom)} (${d.ids.filter(x=>all.some(a=>a.id===x)).length})</option>`).join('');
+ if(act&&document.activeElement!==$('dosnom'))$('dosnom').value=act.nom;$('dosdel').disabled=!act}
+$('dos').onchange=()=>{const d=dossiers()[+$('dos').value];if(!d)return;const keep=new Set(d.ids);
+ settings.cats=[];settings.excl=all.filter(a=>!keep.has(a.id)).map(a=>a.id);renderHome();renderAdv();toast(`Dossier « ${d.nom} » chargé`)};
+$('dossave').onclick=()=>{const nom=$('dosnom').value.trim();if(!nom)return toast('Donne un nom au dossier.');
+ const ids=all.filter(a=>inCats(a)).map(a=>a.id);if(!ids.length)return toast('Aucun appareil sélectionné.');
+ const ds=dossiers(),i=ds.findIndex(d=>d.nom.toLowerCase()===nom.toLowerCase());
+ if(i>=0)ds[i]={nom:ds[i].nom,ids};else ds.push({nom,ids});store.set('dossiers',ds);
+ settings.cats=[];settings.excl=all.filter(a=>!ids.includes(a.id)).map(a=>a.id);renderHome();renderAdv();toast(i>=0?`Dossier « ${nom} » mis à jour (${ids.length})`:`Dossier « ${nom} » créé (${ids.length})`)};
+$('dosdel').onclick=()=>{const act=dosActif();if(!act)return;if(!confirm(`Supprimer le dossier « ${act.nom} » ? Les appareils ne sont pas supprimés.`))return;
+ store.set('dossiers',dossiers().filter(d=>d.nom!==act.nom));$('dosnom').value='';renderHome();renderAdv();toast('Dossier supprimé')};
 
 /* Quiz */
 const Q={on:false};
@@ -1041,7 +1067,7 @@ function setIco(id){try{localStorage.setItem('icone',id)}catch{}
  renderIcos();toast('Icône « '+ICOS[+id-1]+' » choisie')}
 $('icos').onclick=e=>{const b=e.target.closest('.ic');if(b)setIco(b.dataset.ic)};
 /* Mise à jour automatique : si le site en ligne a une version plus récente que celle en mémoire, on recharge une fois */
-const APPV='v20261221-0200';
+const APPV='v20261226-0100';
 (async()=>{try{if(location.protocol!=='https:')return;const r=await fetch(location.pathname+'?maj='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APPV='([^']+)'/);
  if(m&&m[1]!==APPV&&sessionStorage.getItem('majv')!==m[1]){sessionStorage.setItem('majv',m[1]);location.reload()}}catch{}})();
 function ask(q){return new Promise(r=>{$('cq').textContent=q;const d=$('confirm');d.showModal();$('cyes').onclick=()=>{d.close();r(true)};$('cno').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}
